@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevGrit Instagram</title>
+<style>
+:root{--ink:#071120;--brand:#009983;--teal:#006f61;--mint:#eaf7f3;--mist:#d6e3e0;--slate:#485a66;--pale:#f3f9f7;--red:#b42318;--amber:#93370d;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--pale);display:flex;min-height:100vh}
+nav{width:220px;flex:none;background:var(--ink);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+nav .logo{font-weight:800;font-size:18px;padding:0 10px 18px}nav .logo span{color:var(--brand)}
+nav a{color:#c9d6d3;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:500}
+nav a:hover{background:#12223a;color:#fff}nav a.on{background:var(--teal);color:#fff}
+nav .acct{margin-top:auto;padding:12px;font-size:13px;color:#c9d6d3;border-top:1px solid #1d2c44}
+main{flex:1;padding:28px 34px;max-width:1180px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.sub{color:var(--slate);margin:0 0 22px}
+.card{background:#fff;border:1px solid var(--mist);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--mist);border-radius:var(--r);padding:16px}.tile b{display:block;font-size:26px}.tile span{color:var(--slate);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--mist);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover{border-color:var(--slate)}button.primary{background:var(--teal);border-color:var(--teal);color:#fff}button.primary:hover{background:#005a4f}
+button.danger{color:var(--red)}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);border:1px solid var(--mist);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+textarea{min-height:90px;resize:vertical}label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.seg{display:inline-flex;align-self:flex-start;border:1px solid var(--mist);border-radius:11px;padding:3px;background:#fff;gap:3px}
+.seg button{border:0;padding:7px 14px}.seg button.on{background:var(--teal);color:#fff}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--teal);white-space:nowrap}
+.badge.failed{background:#fde8e7;color:var(--red)}.badge.draft{background:#eef1f3;color:var(--slate)}.badge.publishing{background:#fff4e5;color:var(--amber)}.badge.done{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--mist);vertical-align:top}th{color:var(--slate);font-weight:600;font-size:13px}
+.thumb{width:56px;height:70px;object-fit:cover;border-radius:8px;background:var(--mint);display:block}
+.media{display:flex;gap:10px;flex-wrap:wrap}.media .m{position:relative;width:108px}.media .m img,.media .m video{width:108px;height:135px;object-fit:cover;border-radius:10px;background:var(--mint)}
+.media .m .tools{display:flex;gap:4px;margin-top:4px}.media .m .tools button{padding:2px 8px;font-size:12px}
+.preview{background:var(--pale);border:1px dashed var(--mist);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px}
+.warn{color:var(--amber)}.err{color:var(--red)}.muted{color:var(--slate);font-size:13px}.ok{color:var(--teal)}
+.comment{border-top:1px solid var(--mist);padding:12px 0}.msg{max-width:75%;padding:8px 12px;border-radius:14px;margin:4px 0;background:var(--mint);white-space:pre-wrap}.msg.me{margin-left:auto;background:var(--ink);color:#fff}
+.rule{border:1px solid var(--mist);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--pale)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.two{grid-template-columns:1fr}nav{width:64px}nav a{font-size:0}nav .logo,nav .acct{display:none}}
+#toast{position:fixed;right:22px;bottom:22px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;max-width:420px;display:none;box-shadow:0 8px 30px #0003}
+#toast.err{background:var(--red)}details summary{cursor:pointer;font-weight:600}
+.pic{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--mint)}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="logo">RevGrit <span>IG</span></div>
+  <a href="#overview">Overview</a><a href="#create">Create</a><a href="#queue">Queue</a><a href="#comments">Comments</a>
+  <a href="#messages">Messages</a><a href="#automations">Automations</a><a href="#analytics">Analytics</a>
+  <a href="#activity">Activity</a><a href="#settings">Settings</a>
+  <div class="acct" id="acct">Not connected</div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = u => (/^https:\/\//.test(u || '') || /^\/out\//.test(u || '')) ? esc(u) : '';
+const when = t => t ? new Date(t).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '';
+let state = {status: null};
+
+async function api(path, {method = 'GET', body, raw} = {}) {
+  const headers = {'X-Requested-With': 'ig-dashboard'};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const r = await fetch(path, {method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined)});
+  const d = await r.json().catch(() => ({error: r.statusText}));
+  if (r.status === 401 && path !== '/api/login') { login(); throw new Error('Please log in'); }
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', bad ? 8000 : 3500); }
+async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; } }
+function page(title, sub, html) { $('#main').innerHTML = `<h1>${title}</h1><p class="sub">${sub}</p>${html}`; }
+function needConnect() { return `<div class="card"><h2>Connect Instagram first</h2><p>Add your Instagram token in <a href="#settings">Settings</a>. The steps are on that page.</p></div>`; }
+
+// ---------- Login (only when the dashboard runs on a server) ----------
+function login() {
+  state.status = null;
+  page('Log in', 'This dashboard is protected by the password set in DASHBOARD_PASSWORD.', `<form class="card col" id="loginf" style="max-width:380px">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div><button class="primary">Log in</button></div></form>`);
+  $('#pw').focus();
+  $('#loginf').onsubmit = e => { e.preventDefault(); busy(e.target.querySelector('button'), async () => { await api('/api/login', {method: 'POST', body: {password: $('#pw').value}}); go(); }); };
+}
+
+// ---------- Overview ----------
+async function overview() {
+  page('Overview', 'Your account at a glance. The scheduler checks every 30 seconds while the dashboard server is running.', '<p class="muted">Loading...</p>');
+  const s = state.status = await api('/api/status');
+  $('#acct').textContent = s.connected ? '@' + s.profile.username : 'Not connected';
+  if (!s.connected) return page('Overview', s.error ? `<span class="err">${esc(s.error)}</span>` : 'Welcome.', needConnect());
+  const p = s.profile, q = s.quota?.data?.[0];
+  const last = s.last_run;
+  page('Overview', 'Your account at a glance. The scheduler checks every 30 seconds while the dashboard server is running.', `
+  <div class="card row">${p.profile_picture_url ? `<img class="pic" src="${url(p.profile_picture_url)}" alt="">` : '<div class="pic"></div>'}
+    <div><h2 style="margin:0">@${esc(p.username)} <span class="muted">${esc(p.name)}</span></h2>
+    <div class="muted" style="white-space:pre-wrap">${esc(p.biography)}</div>${p.website ? `<a href="${url(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : ''}</div></div>
+  <div class="grid">
+    <div class="tile"><b>${p.followers_count?.toLocaleString() ?? '-'}</b><span>Followers</span></div>
+    <div class="tile"><b>${p.media_count?.toLocaleString() ?? '-'}</b><span>Posts</span></div>
+    <div class="tile"><b>${s.queue.pending}</b><span>Scheduled</span></div>
+    <div class="tile"><b>${s.queue.draft}</b><span>Drafts</span></div>
+    <div class="tile"><b class="${s.queue.failed ? 'err' : ''}">${s.queue.failed}</b><span>Failed</span></div>
+    <div class="tile"><b>${q ? `${q.quota_usage}/${q.config?.quota_total ?? 100}` : '-'}</b><span>API posts, last 24h</span></div>
+  </div>
+  <div class="two"><div class="card"><h2>Up next</h2>${s.next.length ? s.next.map(i => `<div class="row between" style="padding:6px 0"><span><span class="badge">${esc(i.type)}</span> ${esc((i.caption || '').slice(0, 60))}</span><span class="muted">${when(i.at)}</span></div>`).join('') : '<p class="muted">Nothing scheduled. <a href="#create">Create a post</a>.</p>'}</div>
+  <div class="card"><h2>Latest activity</h2>${last ? `<p class="muted">${when(last.at)}</p>${summarise(last)}` : '<p class="muted">Nothing published or automated yet.</p>'}</div></div>`);
+}
+function summarise(e) {
+  if (e.skipped) return `<p class="muted">${esc(e.skipped)}</p>`;
+  const out = [];
+  if (e.token) out.push(e.token.error ? `<div class="err">Token refresh failed: ${esc(e.token.error)}</div>` : '<div class="ok">Token refreshed</div>');
+  const pub = e.published;
+  if (pub?.error) out.push(`<div class="err">${esc(pub.error)}</div>`);
+  else (pub || []).forEach(p => out.push(`<div>${p.status === 'done' ? '<span class="ok">Published</span>' : '<span class="err">Failed</span>'} ${esc(p.type)} ${p.error ? `<span class="err">${esc(p.error)}</span>` : ''}</div>`));
+  if (e.alerted?.error) out.push(`<div class="err">Telegram alert: ${esc(e.alerted.error)}</div>`);
+  else if (e.alerted?.length) out.push(`<div class="ok">Telegram alert sent for ${e.alerted.length} new ${e.alerted.length === 1 ? 'message' : 'messages'}</div>`);
+  const tr = e.replies_from_telegram;
+  if (tr?.error) out.push(`<div class="err">Telegram replies: ${esc(tr.error)}</div>`);
+  else (tr || []).forEach(r => out.push(r.error ? `<div class="err">Reply to @${esc(r.to)} from Telegram failed: ${esc(r.error)}</div>` : `<div class="ok">Sent your Telegram reply to @${esc(r.to)} as a ${esc(r.as)}</div>`));
+  const au = e.automations;
+  if (au?.error) out.push(`<div class="err">Automations: ${esc(au.error)}</div>`);
+  else (au || []).forEach(a => out.push(`<div>${a.trigger === 'dm' ? 'DM' : 'Comment'} "${esc(a.keyword)}" from @${esc(a.username)}: ${a.error ? `<span class="err">${esc(a.error)}</span>` : '<span class="ok">sent</span>'}</div>`));
+  return out.join('') || '<p class="muted">Nothing to do.</p>';
+}
+
+// ---------- Create ----------
+let draft = {type: 'image', media: [], caption: '', when: 'now', at: ''};
+function create() {
+  page('Create', 'Posts, reels, carousels and stories. Upload files, build slides, check the caption, then post, schedule or save a draft.', `
+  <div class="card col"><label>Type</label>
+    <div class="seg" role="group" aria-label="Post type">${[['image','Post'],['reel','Reel'],['carousel','Carousel'],['story','Story']].map(([v,l]) => `<button data-type="${v}" class="${draft.type === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p class="muted" id="typehelp"></p></div>
+  <div class="card col"><h2>Media</h2>
+    <div class="media" id="media"></div>
+    <div class="row"><label class="btn" for="file">Upload files</label><input id="file" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.mov" style="display:none">
+      <input id="addurl" placeholder="...or paste a public https:// link" style="flex:1;min-width:220px"><button id="addurlbtn">Add link</button></div>
+    <p class="muted" id="upstatus">Photos are converted to JPEG automatically. Reels: MP4/MOV, 9:16, 3 sec to 15 min.</p>
+    <details><summary>Slide maker (RevGrit Pro style, 1080x1350)</summary><div class="col" style="margin-top:10px">
+      <label for="handle">Handle on slides</label><input id="handle" value="${esc(state.status?.profile ? '@' + state.status.profile.username : '')}">
+      <label for="slidetext">Slides: separate with a line containing only ---. First line is the title, the rest is the body. Lines starting "- " become bullets.</label>
+      <textarea id="slidetext" style="min-height:180px">Your leads aren't cold. Your follow-up is slow.
+5 fixes we build into every CRM
+---
+1. Reply in under 5 minutes
+Most enquiries go to whoever answers first.
+- Instant text and email on form submit
+- Missed call -> automatic text back
+---
+Want this built for your team?
+Comment CRM and we'll send you the checklist.</textarea>
+      <div class="row"><button id="render">Render slides</button><span class="muted" id="slidestatus"></span></div>
+      <div class="media" id="slideprev"></div></div></details></div>
+  <div class="card col"><h2>Caption</h2>
+    <textarea id="caption" style="min-height:160px" placeholder="First line is the hook: about 125 characters show before '... more'">${esc(draft.caption)}</textarea>
+    <div class="row between"><span class="muted" id="count"></span><button id="clean">Clean text (em dashes, invisible characters)</button></div>
+    <div id="check"></div></div>
+  <div class="card col"><h2>When</h2>
+    <div class="seg" role="group" aria-label="When">${[['now','Post now'],['schedule','Schedule'],['draft','Save draft']].map(([v,l]) => `<button data-when="${v}" class="${draft.when === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <input id="at" type="datetime-local" value="${esc(draft.at)}" style="max-width:260px;display:${draft.when === 'schedule' ? 'block' : 'none'}" aria-label="Date and time">
+    <div><button class="primary" id="submit"></button></div></div>
+  <div class="card col"><details><summary>Hook scorer</summary><div class="col" style="margin-top:10px">
+    <label for="hooks">One hook per line</label><textarea id="hooks"></textarea><div><button id="score">Score</button></div><div id="hookres"></div>
+    <p class="muted">Catches weak hooks reliably. It is only a little better than a coin flip at picking winners.</p></div></details></div>`);
+
+  const help = {image: 'One photo (best at 1080x1350).', reel: 'One video. Cover frame and music are chosen in the Instagram app.',
+    carousel: '2 to 20 photos or videos, posted in this order.', story: 'One photo or video. Stickers, links and text overlays have to be added in the app.'};
+  const sync = () => {
+    $('#typehelp').textContent = help[draft.type];
+    $('#submit').textContent = {now: 'Post now', schedule: 'Schedule', draft: 'Save draft'}[draft.when];
+    $('#media').innerHTML = draft.media.map((m, i) => `<div class="m">${m.video ? `<video src="${url(m.preview)}" muted></video>` : `<img src="${url(m.preview)}" alt="Item ${i + 1}">`}
+      <div class="tools"><button data-mv="${i}" data-d="-1" aria-label="Move left">&lt;</button><button data-mv="${i}" data-d="1" aria-label="Move right">&gt;</button><button data-rm="${i}" class="danger" aria-label="Remove">x</button></div></div>`).join('') || '<p class="muted">No media yet.</p>';
+  };
+  sync();
+  document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { draft.type = b.dataset.type; draft.caption = $('#caption').value; create(); });
+  document.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { draft.when = b.dataset.when; draft.caption = $('#caption').value; create(); });
+  $('#media').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rm) draft.media.splice(+b.dataset.rm, 1);
+    else { const i = +b.dataset.mv, j = i + +b.dataset.d; if (j >= 0 && j < draft.media.length) [draft.media[i], draft.media[j]] = [draft.media[j], draft.media[i]]; }
+    sync();
+  };
+  $('#file').onchange = async e => {
+    for (const f of e.target.files) {
+      $('#upstatus').textContent = `Uploading ${f.name}...`;
+      try { const r = await api('/api/upload?name=' + encodeURIComponent(f.name), {method: 'POST', raw: f}); draft.media.push({value: r.url, preview: r.url, video: r.video}); sync(); }
+      catch (err) { toast(`${f.name}: ${err.message}`, true); }
+    }
+    $('#upstatus').textContent = 'Done.'; e.target.value = '';
+  };
+  $('#addurlbtn').onclick = () => { const u = $('#addurl').value.trim(); if (!/^https:\/\//.test(u)) return toast('Links must start with https://', true);
+    draft.media.push({value: u, preview: u, video: /\.(mp4|mov)(\?|$)/i.test(u)}); $('#addurl').value = ''; sync(); };
+  $('#render').onclick = e => busy(e.target, async () => {
+    const slides = $('#slidetext').value.split(/^\s*---\s*$/m).map(s => s.trim()).filter(Boolean).map(s => { const [t, ...b] = s.split('\n'); return {title: t.trim(), body: b.join('\n').trim()}; });
+    const r = await api('/api/slides', {method: 'POST', body: {handle: $('#handle').value, slides}});
+    $('#slidestatus').innerHTML = r.warnings.length ? `<span class="warn">${esc(r.warnings.join(' '))}</span>` : 'Rendered.';
+    $('#slideprev').innerHTML = r.previews.map((p, i) => `<div class="m"><img src="${url(p)}" alt="Slide ${i + 1}"></div>`).join('') + `<div><button class="primary" id="useslides">Use these ${r.files.length} slides</button></div>`;
+    $('#useslides').onclick = () => { r.files.forEach((f, i) => draft.media.push({value: f, preview: r.previews[i], video: false})); if (r.files.length > 1) draft.type = 'carousel'; draft.caption = $('#caption').value; create(); toast('Slides added. They upload when you post.'); };
+  });
+  let t; const check = async () => { draft.caption = $('#caption').value; $('#count').textContent = `${draft.caption.length}/2200 characters`;
+    if (!draft.caption.trim()) return $('#check').innerHTML = '';
+    const c = await api('/api/check', {method: 'POST', body: {caption: draft.caption}}).catch(() => null); if (!c) return;
+    $('#check').innerHTML = `<label>Visible before "... more"</label><div class="preview">${esc(c.visible_before_more) || '<span class="muted">(empty)</span>'}</div>
+      ${c.issues.map(i => `<div class="warn">- ${esc(i)}</div>`).join('')}${c.ai_phrases.length ? `<div class="warn">- Sounds AI-written: ${esc([...new Set(c.ai_phrases.map(a => a.phrase))].join(', '))}</div>` : ''}
+      ${!c.issues.length && !c.ai_phrases.length && draft.caption ? '<div class="ok">Caption looks good.</div>' : ''}`; };
+  $('#caption').oninput = () => { clearTimeout(t); t = setTimeout(check, 350); }; check();
+  $('#clean').onclick = e => busy(e.target, async () => { const r = await api('/api/clean', {method: 'POST', body: {text: $('#caption').value}}); $('#caption').value = r.text; check();
+    toast(`Removed ${r.invisible_removed} invisible characters and ${r.dashes_replaced} dashes.${r.ai_phrases.length ? ' Rewrite the flagged phrases.' : ''}`); });
+  $('#at').onchange = e => draft.at = e.target.value;
+  $('#score').onclick = e => busy(e.target, async () => { const r = await api('/api/hooks', {method: 'POST', body: {hooks: $('#hooks').value.split('\n')}});
+    $('#hookres').innerHTML = r.map(h => `<div style="padding:6px 0"><b>${h.score}</b> ${esc(h.hook)}<div class="muted">${esc(h.why.join(' · '))}</div></div>`).join(''); });
+  $('#submit').onclick = e => {
+    draft.caption = $('#caption').value;
+    if (draft.when === 'schedule' && !draft.at) return toast('Pick a date and time', true);
+    if (draft.when === 'now' && !confirm(`Post this ${draft.type} to Instagram now?`)) return;
+    busy(e.target, async () => {
+      await api('/api/queue', {method: 'POST', body: {type: draft.type, media: draft.media.map(m => m.value), caption: draft.caption, when: draft.when === 'schedule' ? draft.at : draft.when}});
+      toast({now: 'Publishing now. Watch the Queue for the result.', schedule: 'Scheduled.', draft: 'Draft saved.'}[draft.when]);
+      draft = {type: draft.type, media: [], caption: '', when: 'now', at: ''}; location.hash = '#queue';
+    });
+  };
+}
+
+// ---------- Queue ----------
+let qfilter = 'all';
+async function queue() {
+  const items = await api('/api/queue');
+  const f = {all: () => true, pending: i => i.status === 'pending' || i.status === 'publishing', draft: i => i.status === 'draft', done: i => i.status === 'done', failed: i => i.status === 'failed'}[qfilter];
+  page('Queue', 'Scheduled posts, drafts and history. Posts publish within a minute of their time.', `
+  <div class="row between" style="margin-bottom:14px"><div class="seg">${[['all','All'],['pending','Scheduled'],['draft','Drafts'],['done','Published'],['failed','Failed']].map(([v,l]) => `<button data-f="${v}" class="${qfilter === v ? 'on' : ''}">${l}</button>`).join('')}</div><button id="reload">Refresh</button></div>
+  <div class="card"><table><thead><tr><th></th><th>Post</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${items.filter(f).map(i => `<tr><td>${/\.(mp4|mov)(\?|$)/i.test(i.media[0]) ? '<div class="thumb" style="display:grid;place-items:center">Video</div>' : `<img class="thumb" src="${url(i.media[0])}" alt="">`}</td>
+    <td><span class="badge">${esc(i.type)}${i.media.length > 1 ? ' · ' + i.media.length : ''}</span><div>${esc((i.caption || '').slice(0, 110)) || '<span class="muted">No caption</span>'}</div>${i.error ? `<div class="err">${esc(i.error)}</div>` : ''}</td>
+    <td>${i.at ? when(i.at) : '<span class="muted">-</span>'}${i.published ? `<div class="muted">posted ${when(i.published)}</div>` : ''}</td>
+    <td><span class="badge ${esc(i.status)}">${esc(i.status)}</span></td>
+    <td>${['draft','pending','failed'].includes(i.status) ? `<div class="col"><input type="datetime-local" data-at="${esc(i.id)}" aria-label="New time"><div class="row"><button data-set="${esc(i.id)}">${i.status === 'failed' ? 'Retry at time' : 'Schedule'}</button><button class="danger" data-cancel="${esc(i.id)}">Delete</button></div></div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing here.</td></tr>'}
+  </tbody></table></div>`);
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { qfilter = b.dataset.f; queue(); });
+  $('#reload').onclick = queue;
+  document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const at = document.querySelector(`[data-at="${b.dataset.set}"]`).value;
+    if (!at) return toast('Pick a date and time first', true); busy(b, async () => { await api(`/api/queue/${b.dataset.set}/time`, {method: 'POST', body: {at}}); toast('Scheduled.'); queue(); }); });
+  document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => confirm('Delete this post from the queue?') && busy(b, async () => { await api(`/api/queue/${b.dataset.cancel}/cancel`, {method: 'POST', body: {}}); queue(); }));
+}
+
+// ---------- Comments ----------
+async function comments() {
+  page('Comments', 'Unanswered comments on your last 10 posts.', '<p class="muted">Loading comments...</p>');
+  const posts = await api('/api/comments?posts=10');
+  page('Comments', 'Unanswered comments on your last 10 posts. Replies post publicly under the comment.', `<div class="row" style="margin-bottom:14px"><button id="reload">Refresh</button></div>` +
+    (posts.length ? posts.map(p => `<div class="card"><div class="row between"><h2 style="margin:0">${esc(p.caption || 'Post')}</h2>${p.permalink ? `<a href="${url(p.permalink)}" target="_blank" rel="noopener">Open on Instagram</a>` : ''}</div>
+      ${p.comments.map(c => `<div class="comment" id="c${esc(c.id)}"><div><b>@${esc(c.username)}</b> <span class="muted">${when(c.timestamp)}</span></div><div style="margin:4px 0 8px">${esc(c.text)}</div>
+      <div class="row"><input placeholder="Write a reply" data-reply="${esc(c.id)}" style="flex:1;min-width:200px" aria-label="Reply to ${esc(c.username)}"><button class="primary" data-send="${esc(c.id)}">Reply</button><button data-hide="${esc(c.id)}">Hide</button></div></div>`).join('')}</div>`).join('')
+    : '<div class="card"><p>All caught up. No unanswered comments.</p></div>'));
+  $('#reload').onclick = comments;
+  document.querySelectorAll('[data-send]').forEach(b => b.onclick = () => { const id = b.dataset.send, text = document.querySelector(`[data-reply="${id}"]`).value.trim();
+    if (!text) return toast('Write a reply first', true); busy(b, async () => { await api(`/api/comments/${id}/reply`, {method: 'POST', body: {text}}); $('#c' + id).remove(); toast('Reply posted.'); }); });
+  document.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => confirm('Hide this comment? You can unhide it in the Instagram app.') && busy(b, async () => { await api(`/api/comments/${b.dataset.hide}/hide`, {method: 'POST', body: {hide: true}}); $('#c' + b.dataset.hide).remove(); toast('Comment hidden.'); }));
+}
+
+// ---------- Messages ----------
+async function messages() {
+  page('Messages', 'Your Instagram DMs.', '<p class="muted">Loading conversations...</p>');
+  const r = await api('/api/dms');
+  page('Messages', "Instagram lets you reply only within 24 hours of the person's last message.", `<div class="row" style="margin-bottom:14px"><button id="reload">Refresh</button></div>` +
+    (r.conversations.length ? r.conversations.map(c => {
+      const other = (c.participants?.data || []).find(p => p.username !== r.me) || {};
+      const msgs = [...(c.messages?.data || [])].reverse();
+      const lastTheirs = [...msgs].reverse().find(m => m.from?.username !== r.me);
+      const open = lastTheirs && Date.now() - new Date(lastTheirs.created_time) < 24 * 3600e3;
+      return `<div class="card"><h2>@${esc(other.username || 'unknown')}</h2>${msgs.map(m => `<div class="msg ${m.from?.username === r.me ? 'me' : ''}">${esc(m.message || '(attachment)')}<div class="muted" style="color:inherit;opacity:.7;font-size:12px">${when(m.created_time)}</div></div>`).join('')}
+        ${open ? `<div class="row" style="margin-top:10px"><input data-dm="${esc(other.id)}" placeholder="Write a message" style="flex:1" aria-label="Message to ${esc(other.username)}"><button class="primary" data-senddm="${esc(other.id)}">Send</button></div>` : '<p class="muted">The 24-hour reply window has closed. Reply from the Instagram app.</p>'}</div>`;
+    }).join('') : '<div class="card"><p>No conversations yet.</p></div>'));
+  $('#reload').onclick = messages;
+  document.querySelectorAll('[data-senddm]').forEach(b => b.onclick = () => { const to = b.dataset.senddm, text = document.querySelector(`[data-dm="${to}"]`).value.trim();
+    if (!text) return toast('Write a message first', true); busy(b, async () => { await api('/api/dms/send', {method: 'POST', body: {to, text}}); toast('Sent.'); messages(); }); });
+}
+
+// ---------- Automations ----------
+let rules = null;
+async function automations() {
+  rules = rules || await api('/api/automations');
+  page('Automations', 'Keyword automations run every 30 seconds on your server. Each comment or message triggers at most once.', `
+  <div class="card"><p><b>Comment rules:</b> someone comments the keyword on one of your last 10 posts, and they get your DM privately plus a public reply (picked at random from your list). This works for comments up to 7 days old.<br>
+  <b>DM rules:</b> someone sends a DM containing the keyword, and they get your reply automatically (within Instagram's 24-hour window).<br>
+  <b>Personalise:</b> write <code>{username}</code> anywhere in a DM or public reply and it becomes their Instagram handle, e.g. "Hey {username}, here's the guide".</p>
+  <div class="row"><button id="addc">+ Comment rule</button><button id="addd">+ DM rule</button></div></div>
+  ${rules.map((r, i) => `<div class="rule col" data-i="${i}"><div class="row between"><span class="badge">${r.trigger === 'dm' ? 'DM keyword' : 'Comment keyword'}</span><button class="danger" data-del="${i}">Remove</button></div>
+    <div class="two"><div><label>Keyword (whole word, any case)</label><input data-k="keyword" value="${esc(r.keyword)}" placeholder="CRM"></div>
+    ${r.trigger === 'dm' ? '<div></div>' : `<div><label>Only on one post: its ID (leave empty for all posts)</label><input data-k="media_id" value="${esc(r.media_id || '')}" placeholder="Empty = all recent posts" inputmode="numeric"></div>`}</div>
+    <div><label>DM they receive</label><textarea data-k="dm" placeholder="Hey {username}, here's the checklist: https://...">${esc(r.dm)}</textarea></div>
+    ${r.trigger === 'dm' ? '' : `<div><label>Public replies, one per line (optional)</label><textarea data-k="reply" placeholder="Sent, check your DMs">${esc([].concat(r.reply || []).join('\n'))}</textarea></div>`}</div>`).join('')}
+  <button class="primary" id="saverules">Save automations</button>`);
+  const read = () => document.querySelectorAll('.rule').forEach(el => { const r = rules[+el.dataset.i];
+    el.querySelectorAll('[data-k]').forEach(f => { const v = f.value.trim(); if (f.dataset.k === 'reply') { const l = v.split('\n').map(s => s.trim()).filter(Boolean); if (l.length) r.reply = l; else delete r.reply; }
+      else if (f.dataset.k === 'media_id' && !v) delete r.media_id; else r[f.dataset.k] = v; }); });
+  $('#addc').onclick = () => { read(); rules.push({trigger: 'comment', keyword: '', dm: ''}); automations(); };
+  $('#addd').onclick = () => { read(); rules.push({trigger: 'dm', keyword: '', dm: ''}); automations(); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { read(); rules.splice(+b.dataset.del, 1); automations(); });
+  $('#saverules').onclick = e => { read(); busy(e.target, async () => { rules = await api('/api/automations', {method: 'POST', body: {rules}}); toast('Automations saved.'); }); };
+}
+
+// ---------- Analytics ----------
+async function analytics() {
+  page('Analytics', 'Reach, views, saves and shares, and your best posting times.', `<div class="card row"><button class="primary" id="load">Load analytics</button><span class="muted">This reads every recent post's insights, so it can take 30 seconds.</span></div>
+  <div id="res"></div><div class="card col"><h2>Competitor discovery</h2><p class="muted">Public stats of business or creator accounts. Needs the optional Facebook token in Settings.</p>
+  <div class="row"><input id="handles" placeholder="handle1, handle2" style="flex:1"><button id="disc">Look up</button></div><div id="discres"></div></div>`);
+  $('#load').onclick = e => busy(e.target, async () => {
+    const [s, posts] = await Promise.all([api('/api/stats?days=28'), api('/api/media?n=30&insights=1')]);
+    const v = x => typeof x === 'number' ? x.toLocaleString() : (x && typeof x === 'object' ? esc(JSON.stringify(x)) : '<span class="muted" title="' + esc(x) + '">n/a</span>');
+    const fol = s.followers || 1, slots = {};
+    posts.forEach(p => { const d = new Date(p.timestamp), k = d.toLocaleDateString([], {weekday: 'short'}) + ' ' + String(d.getHours()).padStart(2, '0') + ':00';
+      const i = p.insights || {}, score = i.reach ? ((i.saved || 0) + (i.shares || 0) + (p.comments_count || 0) + (p.like_count || 0)) / i.reach : 0;
+      (slots[k] = slots[k] || []).push(score); });
+    const best = Object.entries(slots).map(([k, a]) => [k, a.reduce((x, y) => x + y, 0) / a.length, a.length]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    $('#res').innerHTML = `<div class="grid">${[['reach','Accounts reached'],['views','Views'],['accounts_engaged','Accounts engaged'],['total_interactions','Interactions'],['profile_links_taps','Link taps'],['followers','Followers']].map(([k, l]) => `<div class="tile"><b>${v(s[k])}</b><span>${k === 'followers' ? l : l + ', 28 days'}</span></div>`).join('')}</div>
+    <div class="card"><h2>Best posting slots (by engagement per reach)</h2>${best.length ? best.map(([k, sc, n]) => `<div class="row between" style="padding:4px 0"><b>${esc(k)}</b><span class="muted">${(sc * 100).toFixed(1)}% engagement per reach · ${n} post${n > 1 ? 's' : ''}</span></div>`).join('') : '<p class="muted">Not enough data yet.</p>'}</div>
+    <div class="card" style="overflow-x:auto"><h2>Last ${posts.length} posts</h2><table><thead><tr><th>Date</th><th>Type</th><th>Caption</th><th>Likes</th><th>Comments</th><th>Reach</th><th>Views</th><th>Saves</th><th>Shares</th><th>ER</th></tr></thead><tbody>
+    ${posts.map(p => { const i = p.insights || {}; return `<tr><td>${when(p.timestamp)}</td><td>${esc(p.media_product_type === 'REELS' ? 'Reel' : {CAROUSEL_ALBUM: 'Carousel', IMAGE: 'Photo', VIDEO: 'Video'}[p.media_type] || p.media_type)}</td><td><a href="${url(p.permalink)}" target="_blank" rel="noopener">${esc((p.caption || '(no caption)').slice(0, 50))}</a></td>
+      <td>${p.like_count ?? '-'}</td><td>${p.comments_count ?? '-'}</td><td>${i.reach ?? '-'}</td><td>${i.views ?? '-'}</td><td>${i.saved ?? '-'}</td><td>${i.shares ?? '-'}</td><td>${(((p.like_count || 0) + (p.comments_count || 0)) / fol * 100).toFixed(2)}%</td></tr>`; }).join('')}</tbody></table></div>`;
+  });
+  $('#disc').onclick = e => busy(e.target, async () => {
+    const r = await api('/api/discover?handles=' + encodeURIComponent($('#handles').value));
+    $('#discres').innerHTML = r.map(a => a.error ? `<p class="err">@${esc(a.username)}: ${esc(a.error)}</p>` : `<h2 style="margin-top:14px">@${esc(a.username)} <span class="muted">${a.followers?.toLocaleString()} followers</span></h2>
+      <table><thead><tr><th>Date</th><th>Type</th><th>Caption</th><th>Likes</th><th>Comments</th><th>ER</th></tr></thead><tbody>${a.posts_best_first.slice(0, 8).map(p => `<tr><td>${when(p.timestamp)}</td><td>${esc(p.media_product_type)}</td><td><a href="${url(p.permalink)}" target="_blank" rel="noopener">${esc((p.caption || '').slice(0, 60))}</a></td><td>${p.like_count ?? '-'}</td><td>${p.comments_count ?? '-'}</td><td>${p.engagement_rate_pct}%</td></tr>`).join('')}</tbody></table>`).join('');
+  });
+}
+
+// ---------- Activity ----------
+async function activity() {
+  const log = await api('/api/log');
+  page('Activity', 'Everything the scheduler published or automated, newest first.', `<div class="row" style="margin-bottom:14px"><button class="primary" id="run">Run now</button><button id="reload">Refresh</button></div>
+  <div class="card">${log.filter(e => e.skipped || e.token || (e.published && (e.published.error || e.published.length)) || (e.automations && (e.automations.error || e.automations.length)) || e.alerted?.error || e.alerted?.length || e.replies_from_telegram?.error || e.replies_from_telegram?.length).map(e => `<div class="comment"><div class="muted">${when(e.at)}</div>${summarise(e)}</div>`).join('') || '<p class="muted">Nothing has happened yet.</p>'}</div>`);
+  $('#run').onclick = e => busy(e.target, async () => { await api('/api/run', {method: 'POST', body: {}}); toast('Running. Refresh in a few seconds.'); });
+  $('#reload').onclick = activity;
+}
+
+// ---------- Settings ----------
+async function settings() {
+  const s = await api('/api/settings');
+  const server = state.status?.server;
+  const field = (k, label, ph) => `<div><label for="${k}">${label}</label><input id="${k}" type="${k === 'SUPABASE_BUCKET' || k === 'FB_IG_ID' ? 'text' : 'password'}" autocomplete="off" placeholder="${esc(s[k] ? 'Saved: ' + s[k] + ' (leave blank to keep)' : ph)}"></div>`;
+  page('Settings', server ? 'Keys are stored only on your server, in its private data volume.' : 'Keys are stored only on this computer, in ig/.env.', `
+  <div class="card col"><h2>1. Instagram</h2>
+    <ol class="muted" style="margin:0;padding-left:18px"><li>In the Instagram app, switch to a <b>Professional</b> (Business) account.</li>
+    <li>On <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com</a>, open your app, then <b>Use cases</b>, then <b>Customise</b> on the Instagram use case.</li>
+    <li><b>Permissions and features</b>: add instagram_basic, instagram_content_publish, instagram_manage_comments, instagram_manage_messages and instagram_manage_insights.</li>
+    <li><b>API setup with Unified login</b>: create a configuration (choose a token that never expires if offered), then <b>Add account</b> and accept the tester invite on instagram.com, then <b>Generate token</b>.</li>
+    <li>Paste the token here. Apps created before 2026 may show "API setup with Instagram login" instead; those tokens work too.</li></ol>
+    ${field('IG_TOKEN', 'Instagram access token', 'Paste the token from Generate token')}
+    <div class="row"><button class="primary" data-save="IG_TOKEN">Save and connect</button><button id="refresh">Renew token now</button></div></div>
+  ${server ? `<div class="card col"><h2>2. Media hosting</h2><p>Handled by this server: uploads get a private link here, and files are deleted 7 days after they are posted. Nothing to set up.</p></div>
+  <div class="card col"><h2>Connect Claude</h2><p class="muted">Run this once in a terminal so Claude can use your Instagram tools from any computer. The command contains a key: keep it private.</p>
+    <div><button id="mcpshow">Show command</button></div><pre id="mcpcmd" style="white-space:pre-wrap;word-break:break-all" hidden></pre></div>` : `
+  <div class="card col"><h2>2. Media hosting (pick one, both free)</h2><p class="muted">Instagram downloads your photos and videos from a public link, so uploads go to your own storage first.</p>
+    <div class="two"><div class="col"><b>Supabase Storage</b><span class="muted">Create a project and a <b>public</b> bucket named "instagram". Then copy the project URL and the secret (service_role) key from Settings, then API. Free plan files: up to 50 MB.</span>
+      ${field('SUPABASE_URL', 'Project URL', 'https://xxxx.supabase.co')}${field('SUPABASE_KEY', 'Secret key', 'sb_secret_... or service_role')}${field('SUPABASE_BUCKET', 'Bucket', 'instagram')}
+      <div><button class="primary" data-save="SUPABASE_URL,SUPABASE_KEY,SUPABASE_BUCKET">Save Supabase</button></div></div>
+    <div class="col"><b>Cloudinary</b><span class="muted">Free account at cloudinary.com. Copy the <b>API environment variable</b> from the dashboard. Free plan videos: up to 100 MB.</span>
+      ${field('CLOUDINARY_URL', 'API environment variable', 'cloudinary://key:secret@cloud')}<div><button class="primary" data-save="CLOUDINARY_URL">Save Cloudinary</button></div></div></div></div>`}
+  <div class="card col"><h2>Phone alerts (Telegram)</h2><p class="muted">Get a Telegram message when a comment or DM needs your reply (within about 30 seconds). Swipe-reply to an alert and your text is sent to them on Instagram within about 30 seconds.</p>
+    <ol class="muted" style="margin:0;padding-left:18px"><li>In Telegram, open <b>@BotFather</b>, send <b>/newbot</b>, pick a name and a username ending in "bot", and copy the token it gives you.</li>
+    <li>Paste the token below and click <b>Save</b>.</li><li>Open your new bot in Telegram and press <b>Start</b>.</li><li>Click <b>Connect</b>. You'll get a test message.</li></ol>
+    ${field('TELEGRAM_BOT_TOKEN', 'Bot token', '123456789:AA...')}
+    <div class="row"><button class="primary" data-save="TELEGRAM_BOT_TOKEN">Save</button><button id="tgconnect">Connect</button>
+    <span class="muted">${s.TELEGRAM_CHAT_ID ? '<span class="ok">Alerts on</span>' : 'Not connected yet'}</span></div></div>
+  <div class="card col"><h2>3. Competitor discovery (optional)</h2><p class="muted">Needs the Instagram account linked to a Facebook Page, plus a Facebook-login token (see README.md).</p>
+    <div class="two">${field('FB_TOKEN', 'Facebook token', 'EAA...')}${field('FB_IG_ID', 'Instagram business account ID (optional)', 'Found automatically')}</div>
+    <div><button class="primary" data-save="FB_TOKEN,FB_IG_ID">Save</button></div></div>`);
+  document.querySelectorAll('[data-save]').forEach(b => b.onclick = () => busy(b, async () => {
+    const body = {}; b.dataset.save.split(',').forEach(k => { const v = $('#' + k).value.trim(); if (v) body[k] = v; });
+    if (!Object.keys(body).length) return toast('Nothing to save: type a value first', true);
+    await api('/api/settings', {method: 'POST', body});
+    if (body.IG_TOKEN) { const st = await api('/api/status'); st.connected ? toast('Connected as @' + st.profile.username) : toast(st.error || 'Could not connect', true); $('#acct').textContent = st.connected ? '@' + st.profile.username : 'Not connected'; }
+    else toast('Saved.');
+    settings();
+  }));
+  if ($('#mcpshow')) $('#mcpshow').onclick = e => busy(e.target, async () => { $('#mcpcmd').textContent = (await api('/api/mcp-config')).command; $('#mcpcmd').hidden = false; });
+  $('#tgconnect').onclick = e => busy(e.target, async () => { const r = await api('/api/telegram/connect', {method: 'POST', body: {}}); toast(`Alerts connected to ${r.name || 'your Telegram'}. Check Telegram for the test message.`); settings(); });
+  $('#refresh').onclick = e => busy(e.target, async () => { const r = await api('/api/refresh-token', {method: 'POST', body: {}}); toast(r.refreshed ? `Token renewed for ${r.expires_in_days} days.` : r.note); });
+}
+
+// ---------- router ----------
+const views = {overview, create, queue, comments, messages, automations, analytics, activity, settings};
+async function go() {
+  const name = (location.hash || '#overview').slice(1);
+  document.querySelectorAll('nav a').forEach(a => { a.classList.toggle('on', a.getAttribute('href') === '#' + name); a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + name); });
+  const needs = ['comments', 'messages', 'analytics'].includes(name);
+  if (!state.status) { try { state.status = await api('/api/status'); } catch (e) { if (e.message === 'Please log in') return; state.status = {connected: false}; } }
+  $('#acct').textContent = state.status.connected ? '@' + state.status.profile.username : 'Not connected';
+  if (needs && !state.status.connected) return page(name[0].toUpperCase() + name.slice(1), '', needConnect());
+  try { await (views[name] || overview)(); } catch (e) { if (e.message === 'Please log in') return; page('Something went wrong', '', `<div class="card err">${esc(e.message)}</div>`); }
+  $('#main').focus({preventScroll: true});
+}
+addEventListener('hashchange', go); go();
+</script>
+</body>
+</html>
