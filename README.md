@@ -79,7 +79,7 @@ On Railway the server runs the dashboard, the scheduler and the automations, and
 5. **Turn off the local copy.** Close the local dashboard and delete the scheduled task (`schtasks /delete /tn "RevGrit IG tick"`). Two copies running on separate machines would both run your automations.
 6. Optional: in Settings, **Connect Claude** shows the command that points Claude Code at the server's tools (`/mcp`). After that, Claude works with the server's queue instead of your PC's. Run it in this folder, and empty `.mcp.json` so the PC copy doesn't run alongside it. Through the server, Claude can't upload files that are on your PC, so upload those on the dashboard's **Create** page. Claude can then use the link the dashboard gives you.
 
-To update after code changes, run `railway up` again. Railway sets `PORT`, the public address and the volume path itself. To override them, set `PUBLIC_URL`, `HOST` and `IG_DATA`.
+To update after code changes, push to `main` on GitHub: the service is connected to the repo and redeploys by itself. `railway up` still works for a manual deploy. Railway sets `PORT`, the public address and the volume path itself. To override them, set `PUBLIC_URL`, `HOST` and `IG_DATA`.
 
 ## Limits set by Instagram (they apply to PostZen too)
 - 100 API posts per 24 hours. A carousel counts as one post.
