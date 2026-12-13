@@ -12,7 +12,7 @@
 :root{--ink:#071120;--brand:#009983;--teal:#006f61;--teal-d:#005a4f;--mint:#eaf7f3;--mist:#d6e3e0;--line:rgba(7,17,32,.08);--slate:#485a66;--pale:#f4f8f7;--fill:#e7eeec;--red:#b42318;--amber:#93370d;
   --r:18px;--rs:12px;--shadow:0 1px 2px rgba(7,17,32,.04),0 8px 28px rgba(7,17,32,.05);--ease:cubic-bezier(.2,.8,.2,1);
   /* spring curves: JS swaps in real spring easings (linear()) where supported */
-  --spring:cubic-bezier(.2,.8,.2,1);--spring-dur:420ms;--bounce:cubic-bezier(.3,1.35,.5,1);--bounce-dur:420ms}
+  --spring:cubic-bezier(.2,.8,.2,1);--spring-dur:420ms;--bounce:cubic-bezier(.3,1.6,.5,1);--bounce-dur:420ms}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--pale);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--teal);text-underline-offset:3px}a:hover{color:var(--teal-d)}
@@ -164,7 +164,7 @@ function spring(zeta, response) {
   return [`linear(${pts.join(',')})`, Math.round(T * 1000) + 'ms'];
 }
 if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
-  const [g, gd] = spring(0.86, 0.36), [b, bd] = spring(0.6, 0.34), root = document.documentElement.style;  // glide: settles calmly; press release: small bounce
+  const [g, gd] = spring(0.86, 0.36), [b, bd] = spring(0.45, 0.34), root = document.documentElement.style;  // glide: settles calmly; press release: small bounce
   root.setProperty('--spring', g); root.setProperty('--spring-dur', gd); root.setProperty('--bounce', b); root.setProperty('--bounce-dur', bd);
 }
 // A pill that glides to the selected item (FLIP from its last spot, so it survives re-renders).
