@@ -10,7 +10,9 @@
 @font-face{font-family:Inter;src:url(/fonts/Inter-800.ttf) format("truetype");font-weight:800 900;font-display:swap}
 /* Theme unchanged: ink / teal / mint / slate. 60-30-10: pale+white dominant, ink brand, teal reserved for primary actions */
 :root{--ink:#071120;--brand:#009983;--teal:#006f61;--teal-d:#005a4f;--mint:#eaf7f3;--mist:#d6e3e0;--line:rgba(7,17,32,.08);--slate:#485a66;--pale:#f4f8f7;--fill:#e7eeec;--red:#b42318;--amber:#93370d;
-  --r:18px;--rs:12px;--shadow:0 1px 2px rgba(7,17,32,.04),0 8px 28px rgba(7,17,32,.05);--ease:cubic-bezier(.2,.8,.2,1)}
+  --r:18px;--rs:12px;--shadow:0 1px 2px rgba(7,17,32,.04),0 8px 28px rgba(7,17,32,.05);--ease:cubic-bezier(.2,.8,.2,1);
+  /* spring curves: JS swaps in real spring easings (linear()) where supported */
+  --spring:cubic-bezier(.2,.8,.2,1);--spring-dur:420ms;--bounce:cubic-bezier(.3,1.35,.5,1);--bounce-dur:420ms}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--pale);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--teal);text-underline-offset:3px}a:hover{color:var(--teal-d)}
@@ -21,18 +23,22 @@ nav .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18p
 nav .logo .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,var(--brand),var(--teal));font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 nav .logo span:last-child{color:var(--brand)}
 nav .label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7f929d;padding:16px 12px 6px}
-nav a{display:flex;align-items:center;gap:12px;color:#b9c8c5;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500;font-size:14.5px;transition:background .15s,color .15s}
+nav a{display:flex;align-items:center;gap:12px;color:#b9c8c5;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500;font-size:14.5px;position:relative;z-index:1;transition:color .2s,transform var(--bounce-dur) var(--bounce)}
 nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
-nav a:active{background:rgba(255,255,255,.1)}
-nav a.on{background:rgba(0,153,131,.26);color:#fff}nav a.on svg{color:#5fd6c2;opacity:1}
+nav a:hover{color:#fff}nav:not(.glides) a:hover{background:rgba(255,255,255,.06)}
+nav a:active{transform:scale(.97);transition:color .2s,transform .1s cubic-bezier(.3,0,.5,1)}
+nav a.on{color:#fff}nav:not(.glides) a.on{background:rgba(0,153,131,.26)}nav a svg{transition:color .25s,opacity .25s}nav a.on svg{color:#5fd6c2;opacity:1}
+/* Sliding highlights: one pill glides between items instead of jumping */
+.glider{position:absolute;top:0;left:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.glider.go{transition:opacity .2s,transform var(--spring-dur) var(--spring),width var(--spring-dur) var(--spring),height var(--spring-dur) var(--spring)}
+nav .glider{border-radius:10px;background:rgba(0,153,131,.26);z-index:0}nav .glider.hover{background:rgba(255,255,255,.07)}
 nav .acct{margin-top:auto;padding:14px 12px 4px;font-size:13px;color:#b9c8c5;border-top:1px solid rgba(255,255,255,.08);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Content */
 main{flex:1;min-width:0;max-width:1160px;margin:0 auto;padding:0 44px 72px}
 main:focus{outline:none}
-.page{animation:enter .32s var(--ease)}
-@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+.page.enter{animation:enter var(--spring-dur) var(--spring) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
 .head{padding:40px 0 28px}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.028em;font-weight:800;margin:0 0 8px}
 h2{font-size:19px;line-height:1.3;letter-spacing:-.014em;font-weight:600;margin:0 0 14px}
@@ -47,13 +53,19 @@ h2{font-size:19px;line-height:1.3;letter-spacing:-.014em;font-weight:600;margin:
 
 /* Controls: feedback on press, pills, teal only for the main action */
 button,.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--fill);color:var(--ink);padding:9px 18px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
-  transition:background .15s,box-shadow .15s,transform .12s var(--ease);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  transition:background .2s,color .2s,box-shadow .25s,transform var(--bounce-dur) var(--bounce);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 button:hover,.btn:hover{background:#dce6e3;color:var(--ink)}
-button:active,.btn:active{transform:scale(.97)}
+/* press: dip fast on pointer-down, spring back (with a little bounce) on release */
+button:active,.btn:active{transform:scale(.96);transition:background .2s,color .2s,box-shadow .25s,transform .1s cubic-bezier(.3,0,.5,1)}
 button.primary{background:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(0,111,97,.3),inset 0 1px 0 rgba(255,255,255,.12)}
-button.primary:hover{background:var(--teal-d)}
+button.primary:hover{background:var(--teal-d);box-shadow:0 6px 18px rgba(0,111,97,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+button.primary:hover:not(:active):not(:disabled){transform:translateY(-1px)}
 button.danger{background:#fbeeed;color:var(--red)}button.danger:hover{background:#f6dcd9}
 button:disabled{opacity:.55;cursor:progress;transform:none}
+button[aria-busy=true]{opacity:1;color:transparent!important;position:relative}
+button[aria-busy=true]::after{content:"";position:absolute;inset:0;margin:auto;width:15px;height:15px;border-radius:50%;border:2px solid rgba(7,17,32,.2);border-top-color:var(--ink);animation:spin .7s linear infinite}
+button.primary[aria-busy=true]::after{border-color:rgba(255,255,255,.35);border-top-color:#fff}button.danger[aria-busy=true]::after{border-top-color:var(--red)}
+@keyframes spin{to{transform:rotate(1turn)}}
 :focus-visible{outline:3px solid rgba(0,153,131,.6);outline-offset:2px}
 input,textarea,select{font:inherit;color:var(--ink);border:1px solid var(--mist);border-radius:var(--rs);padding:10px 13px;background:#fff;width:100%;transition:border-color .15s,box-shadow .15s}
 input:hover,textarea:hover{border-color:#bccdc8}
@@ -61,10 +73,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);b
 ::placeholder{color:#7b8b94}
 textarea{min-height:96px;resize:vertical;line-height:1.5}
 label{font-weight:600;font-size:13.5px;display:block;margin-bottom:6px}
-.seg{display:inline-flex;align-self:flex-start;max-width:100%;overflow-x:auto;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
+.seg{position:relative;isolation:isolate;display:inline-flex;align-self:flex-start;max-width:100%;overflow-x:auto;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
 .seg button{background:transparent;border-radius:9px;padding:7px 16px;color:var(--slate);box-shadow:none}
-.seg button:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.seg button:not(.on):hover{background:rgba(255,255,255,.45);color:var(--ink)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(7,17,32,.12),0 0 0 .5px rgba(7,17,32,.04)}
+.seg.glides button.on{background:transparent;box-shadow:none}
+.seg .glider{z-index:-1;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(7,17,32,.12),0 0 0 .5px rgba(7,17,32,.04)}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--mint);color:var(--teal);white-space:nowrap;text-transform:capitalize}
 .badge.failed{background:#fde8e7;color:var(--red)}.badge.draft{background:#eef1f3;color:var(--slate)}.badge.publishing{background:#fff4e5;color:var(--amber)}.badge.done{background:var(--ink);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -95,7 +109,7 @@ ol{line-height:1.7}
 
 /* Toast: light floating material */
 #toast{position:fixed;right:24px;bottom:24px;z-index:20;background:rgba(7,17,32,.86);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);color:#fff;padding:13px 18px;border-radius:14px;max-width:420px;display:none;
-  box-shadow:0 10px 40px rgba(7,17,32,.25);font-weight:500;animation:rise .3s var(--ease)}
+  box-shadow:0 10px 40px rgba(7,17,32,.25);font-weight:500;animation:rise var(--spring-dur) var(--spring)}
 #toast.err{background:rgba(180,35,24,.94)}
 @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}}
 
@@ -141,6 +155,50 @@ const url = u => (/^https:\/\//.test(u || '') || /^\/out\//.test(u || '')) ? esc
 const when = t => t ? new Date(t).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '';
 let state = {status: null};
 
+// ---------- Motion: real springs (damping ratio + response, as Apple defines them) ----------
+function spring(zeta, response) {
+  const w = 2 * Math.PI / response, wd = w * Math.sqrt(Math.max(1 - zeta * zeta, 0));
+  const x = t => zeta < 1 ? 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + zeta * w / wd * Math.sin(wd * t)) : 1 - Math.exp(-w * t) * (1 + w * t);
+  let T = 0.05; for (let t = 0; t < 2; t += 0.004) if (Math.abs(1 - x(t)) > 0.002) T = t + 0.004;
+  const pts = Array.from({length: 65}, (_, i) => +x(T * i / 64).toFixed(4)); pts[64] = 1;
+  return [`linear(${pts.join(',')})`, Math.round(T * 1000) + 'ms'];
+}
+if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+  const [g, gd] = spring(0.86, 0.36), [b, bd] = spring(0.6, 0.34), root = document.documentElement.style;  // glide: settles calmly; press release: small bounce
+  root.setProperty('--spring', g); root.setProperty('--spring-dur', gd); root.setProperty('--bounce', b); root.setProperty('--bounce-dur', bd);
+}
+// A pill that glides to the selected item (FLIP from its last spot, so it survives re-renders).
+const lastPos = new Map();
+function glide(host, target, key, cls = 'sel') {
+  let g = host.querySelector(`:scope > .glider.${cls}`);
+  const live = g && g.style.opacity === '1';
+  if (!g) { g = document.createElement('span'); g.className = 'glider ' + cls; g.setAttribute('aria-hidden', 'true'); host.prepend(g); }
+  if (cls === 'sel') host.classList.add('glides');
+  if (!target) { g.style.opacity = 0; lastPos.delete(key); return; }
+  const to = {x: target.offsetLeft, y: target.offsetTop, w: target.offsetWidth, h: target.offsetHeight}, from = lastPos.get(key);
+  const set = q => { g.style.cssText = `opacity:1;width:${q.w}px;height:${q.h}px;transform:translate(${q.x}px,${q.y}px)`; };
+  if (live) { g.classList.add('go'); set(to); }  // retarget mid-flight: the transition continues from where it is on screen
+  else {
+    g.classList.remove('go'); set(from || to);
+    if (from) { void g.offsetWidth; g.classList.add('go'); set(to); }
+  }
+  lastPos.set(key, to);
+}
+const segKey = s => location.hash + '|' + (s.getAttribute('aria-label') || '');
+const glideSegs = () => document.querySelectorAll('.seg').forEach(s => glide(s, s.querySelector('button.on'), segKey(s)));
+// Tabs react on the click itself, before any data loads: highlight moves now, the page catches up.
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (!b || b.classList.contains('on')) return;
+  const s = b.parentElement, key = segKey(s), was = lastPos.get(key);
+  s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  glide(s, b, key); const now = lastPos.get(key);
+  lastPos.set(key, was); queueMicrotask(() => lastPos.set(key, now));  // a same-tick re-render glides from the old spot
+}, true);
+const navEl = document.querySelector('nav');
+navEl.addEventListener('pointerover', e => { const a = e.target.closest('nav a'); if (a && e.pointerType === 'mouse') glide(navEl, a, 'hover', 'hover'); });
+navEl.addEventListener('pointerleave', () => glide(navEl, null, 'hover', 'hover'));
+addEventListener('resize', () => { lastPos.clear(); glide(navEl, navEl.querySelector('a.on'), 'nav'); glideSegs(); });
+
 async function api(path, {method = 'GET', body, raw} = {}) {
   const headers = {'X-Requested-With': 'ig-dashboard'};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -151,8 +209,14 @@ async function api(path, {method = 'GET', body, raw} = {}) {
   return d;
 }
 function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', bad ? 8000 : 3500); }
-async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; } }
-function page(title, sub, html) { $('#main').innerHTML = `<div class="page"><header class="head"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>${html}</div>`; }
+async function busy(btn, fn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
+let shown = {};
+function page(title, sub, html) {
+  const fresh = title !== shown.title || shown.loading;  // fade in new pages, not re-renders of the same one
+  shown = {title, loading: /^<p class="muted">Loading/.test(html)};
+  $('#main').innerHTML = `<div class="page${fresh ? ' enter' : ''}"><header class="head"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>${html}</div>`;
+  glideSegs();
+}
 function needConnect() { return `<div class="card"><h2>Connect Instagram first</h2><p>Add your Instagram token in <a href="#settings">Settings</a>. The steps are on that page.</p><a class="btn" href="#settings">Open Settings</a></div>`; }
 
 // ---------- Login (only when the dashboard runs on a server) ----------
@@ -309,7 +373,7 @@ async function queue() {
   const items = await api('/api/queue');
   const f = {all: () => true, pending: i => i.status === 'pending' || i.status === 'publishing', draft: i => i.status === 'draft', done: i => i.status === 'done', failed: i => i.status === 'failed'}[qfilter];
   page('Queue', 'Scheduled posts, drafts and history. Posts publish within a minute of their time.', `
-  <div class="row between" style="margin-bottom:14px"><div class="seg">${[['all','All'],['pending','Scheduled'],['draft','Drafts'],['done','Published'],['failed','Failed']].map(([v,l]) => `<button data-f="${v}" class="${qfilter === v ? 'on' : ''}">${l}</button>`).join('')}</div><button id="reload">Refresh</button></div>
+  <div class="row between" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Filter">${[['all','All'],['pending','Scheduled'],['draft','Drafts'],['done','Published'],['failed','Failed']].map(([v,l]) => `<button data-f="${v}" class="${qfilter === v ? 'on' : ''}">${l}</button>`).join('')}</div><button id="reload">Refresh</button></div>
   <div class="card"><table><thead><tr><th></th><th>Post</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
   ${items.filter(f).map(i => `<tr><td>${/\.(mp4|mov)(\?|$)/i.test(i.media[0]) ? '<div class="thumb" style="display:grid;place-items:center">Video</div>' : `<img class="thumb" src="${url(i.media[0])}" alt="">`}</td>
     <td><span class="badge">${esc(i.type)}${i.media.length > 1 ? ' · ' + i.media.length : ''}</span><div>${esc((i.caption || '').slice(0, 110)) || '<span class="muted">No caption</span>'}</div>${i.error ? `<div class="err">${esc(i.error)}</div>` : ''}</td>
@@ -466,6 +530,8 @@ const views = {overview, create, queue, comments, messages, automations, analyti
 async function go() {
   const name = (location.hash || '#overview').slice(1);
   document.querySelectorAll('nav a').forEach(a => { a.classList.toggle('on', a.getAttribute('href') === '#' + name); a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + name); });
+  glide(navEl, document.querySelector('nav a.on'), 'nav');
+  for (const k of [...lastPos.keys()]) if (k.includes('|')) lastPos.delete(k);  // tabs on a new page start in place
   const needs = ['comments', 'messages', 'analytics'].includes(name);
   if (!state.status) { try { state.status = await api('/api/status'); } catch (e) { if (e.message === 'Please log in') return; state.status = {connected: false}; } }
   $('#acct').textContent = state.status.connected ? '@' + state.status.profile.username : 'Not connected';
