@@ -262,7 +262,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        if not any(k == "Cache-Control" for k, _ in headers):
+            self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         for k, v in headers:
@@ -329,6 +330,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.mcp(method)
         if method == "GET" and u.path in ("/", "/index.html"):
             return self.send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if method == "GET" and re.fullmatch(r"/fonts/Inter-(400|600|800)\.ttf", u.path):  # fixed names: no path traversal
+            return self.send(200, (ig.HERE / u.path[1:]).read_bytes(), "font/ttf", (("Cache-Control", "public, max-age=604800"),))
         if method == "GET" and u.path.startswith("/out/"):
             f = (OUT / u.path[5:]).resolve()
             if self.authed() and f.is_file() and f.is_relative_to(OUT.resolve()) and f.suffix == ".jpg":

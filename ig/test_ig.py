@@ -250,6 +250,8 @@ st, page = http("/"); assert st == 200 and b"RevGrit" in page
 assert http("/api/queue", headers={"X-Requested-With": "evil"})[0] == 403   # other websites can't call the API
 assert http("/api/queue", headers={"Host": "evil.com:8799"})[0] == 403      # DNS rebinding blocked
 assert http("/out/../q.json")[0] == 404 and http("/out/..%2Fq.json")[0] == 404
+st, font = http("/fonts/Inter-600.ttf"); assert st == 200 and len(font) > 10000  # brand font for the dashboard
+assert http("/fonts/../ig.py")[0] == 404 and http("/fonts/Inter-500.ttf")[0] == 404
 os.environ.pop("IG_TOKEN"); ig.reset_me()
 st, body = http("/api/status"); s = json.loads(body); assert st == 200 and s["connected"] is False and "queue" in s
 os.environ["IG_TOKEN"] = "IGt"; ig.reset_me()
