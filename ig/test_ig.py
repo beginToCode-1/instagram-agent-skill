@@ -129,6 +129,15 @@ assert ("POST", "42/messages", {"recipient": '{"comment_id": "k1"}', "message": 
 assert ("POST", "k1/replies", {"message": "Sent, lead1!"}) in calls
 assert ("POST", "42/messages", {"recipient": '{"id": "u1"}', "message": '{"text": "Prices: ..."}'}) in calls
 assert ig.run_automations() == []  # second run: already handled, never double-DMs
+st = ig.load_json(ig.STATE, {}); assert st["sent_to"] == ["crm|lead1", "price|" + out[1]["username"].lower()]
+ig.save_json(ig.STATE, {**st, "handled": [], "handled_dm": []})  # same people trigger the keyword again
+calls.clear(); again = ig.run_automations()
+assert [o.get("skipped") for o in again] == ["already sent to them"] * 2 and not [c for c in calls if c[0] == "POST"], again
+real_send = ig.send_dm
+def failing_send(*a, **k): raise SystemExit("Instagram said no")
+ig.send_dm = failing_send; ig.save_json(ig.STATE, {})
+assert all(o.get("error") for o in ig.run_automations()) and ig.load_json(ig.STATE, {})["sent_to"] == []  # failed: not marked
+ig.send_dm = real_send
 ig.save_rules([{"keyword": "CRM", "dm": "x", "media_id": "999"}]); ig.STATE.unlink()
 assert ig.run_automations() == []  # rule limited to another post
 ig.LOG.unlink(missing_ok=True)

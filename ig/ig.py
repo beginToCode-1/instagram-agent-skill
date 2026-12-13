@@ -433,7 +433,8 @@ def save_rules(rules):
 
 def run_automations():
     """Keyword automations. Comment rules: private DM + public reply. DM rules: auto-reply to a DM.
-    Each comment or message fires at most once (marked handled before sending)."""
+    Each comment or message fires at most once (marked handled before sending), and each person gets a
+    keyword's DM only once, whether they comment it or DM it; repeats are skipped and logged."""
     rules = validate_rules(load_json(AUTOS, []))
     state = load_json(STATE, {})
     out = []
@@ -441,6 +442,21 @@ def run_automations():
     def mark(kind, item_id):
         state[kind] = sorted(set(state.get(kind, [])) | {item_id})
         save_json(STATE, state)
+
+    def first_time(rule, username):
+        """Claim this keyword for this person. None if they already got it; "" if there's no username to track."""
+        if not username:
+            return ""
+        key = f"{rule['keyword'].strip().lower()}|{username.lower()}"
+        if key in state.get("sent_to", []):
+            return None
+        mark("sent_to", key)
+        return key
+
+    def release(key):  # the send failed: let their next try go through
+        if key:
+            state["sent_to"] = [k for k in state.get("sent_to", []) if k != key]
+            save_json(STATE, state)
 
     crules = [r for r in rules if r.get("trigger", "comment") == "comment"]
     if crules:
@@ -453,13 +469,20 @@ def run_automations():
                     continue
                 mark("handled", c["id"])
                 res = {"trigger": "comment", "comment_id": c["id"], "username": c.get("username"), "keyword": rule["keyword"]}
+                if (key := first_time(rule, c.get("username"))) is None:
+                    res["skipped"] = "already sent to them"; out.append(res)
+                    continue
                 try:
                     send_dm(c["id"], personalise(rule["dm"], c.get("username")), comment=True); res["dm"] = "sent"
-                    if rep := rule.get("reply"):
-                        api("POST", f"{c['id']}/replies", message=personalise(random.choice(rep) if isinstance(rep, list) else rep, c.get("username")))
-                        res["reply"] = "sent"
                 except SystemExit as e:
-                    res["error"] = str(e)
+                    res["error"] = str(e); release(key)
+                else:
+                    try:
+                        if rep := rule.get("reply"):
+                            api("POST", f"{c['id']}/replies", message=personalise(random.choice(rep) if isinstance(rep, list) else rep, c.get("username")))
+                            res["reply"] = "sent"
+                    except SystemExit as e:  # the DM already went out, so they stay marked as sent
+                        res["error"] = str(e)
                 out.append(res)
 
     drules = [r for r in rules if r.get("trigger") == "dm"]
@@ -475,10 +498,13 @@ def run_automations():
                 continue
             mark("handled_dm", m["id"])
             res = {"trigger": "dm", "message_id": m["id"], "username": m["from"].get("username"), "keyword": rule["keyword"]}
+            if (key := first_time(rule, m["from"].get("username"))) is None:
+                res["skipped"] = "already sent to them"; out.append(res)
+                continue
             try:
                 send_dm(m["from"]["id"], personalise(rule["dm"], m["from"].get("username"))); res["dm"] = "sent"
             except SystemExit as e:
-                res["error"] = str(e)
+                res["error"] = str(e); release(key)
             out.append(res)
     return out
 

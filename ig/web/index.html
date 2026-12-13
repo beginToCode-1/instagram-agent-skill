@@ -202,7 +202,7 @@ function summarise(e) {
   else (tr || []).forEach(r => out.push(r.error ? `<div class="err">Reply to @${esc(r.to)} from Telegram failed: ${esc(r.error)}</div>` : `<div class="ok">Sent your Telegram reply to @${esc(r.to)} as a ${esc(r.as)}</div>`));
   const au = e.automations;
   if (au?.error) out.push(`<div class="err">Automations: ${esc(au.error)}</div>`);
-  else (au || []).forEach(a => out.push(`<div>${a.trigger === 'dm' ? 'DM' : 'Comment'} "${esc(a.keyword)}" from @${esc(a.username)}: ${a.error ? `<span class="err">${esc(a.error)}</span>` : '<span class="ok">sent</span>'}</div>`));
+  else (au || []).forEach(a => out.push(`<div>${a.trigger === 'dm' ? 'DM' : 'Comment'} "${esc(a.keyword)}" from @${esc(a.username)}: ${a.error ? `<span class="err">${esc(a.error)}</span>` : a.skipped ? '<span class="muted">skipped, they already got it</span>' : '<span class="ok">sent</span>'}</div>`));
   return out.join('') || '<p class="muted">Nothing to do.</p>';
 }
 
