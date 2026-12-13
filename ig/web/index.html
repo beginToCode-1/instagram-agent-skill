@@ -164,7 +164,7 @@ function spring(zeta, response) {
   return [`linear(${pts.join(',')})`, Math.round(T * 1000) + 'ms'];
 }
 if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
-  const [g, gd] = spring(0.86, 0.36), [b, bd] = spring(0.45, 0.34), root = document.documentElement.style;  // glide: settles calmly; press release: small bounce
+  const [g, gd] = spring(0.7, 0.36), [b, bd] = spring(0.45, 0.34), root = document.documentElement.style;  // glide: settles calmly; press release: small bounce
   root.setProperty('--spring', g); root.setProperty('--spring-dur', gd); root.setProperty('--bounce', b); root.setProperty('--bounce-dur', bd);
 }
 // A pill that glides to the selected item (FLIP from its last spot, so it survives re-renders).
