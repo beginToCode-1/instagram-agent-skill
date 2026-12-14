@@ -18,7 +18,7 @@ body{margin:0;font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;color:var(--i
 a{color:var(--teal);text-underline-offset:3px}a:hover{color:var(--teal-d)}
 
 /* Sidebar: heavy material for structure */
-nav{width:236px;flex:none;background:var(--ink);color:#fff;padding:26px 12px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+nav{width:236px;flex:none;background:var(--ink);color:#fff;padding:26px 12px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
 nav .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;padding:0 10px 24px}
 nav .logo .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,var(--brand),var(--teal));font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 nav .logo span:last-child{color:var(--brand)}
@@ -37,7 +37,6 @@ nav .acct{margin-top:auto;padding:14px 12px 4px;font-size:13px;color:#b9c8c5;bor
 /* Content */
 main{flex:1;min-width:0;max-width:1160px;margin:0 auto;padding:0 44px 72px}
 main:focus{outline:none}
-.page.enter{animation:enter var(--spring-dur) var(--spring) both}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 .head{padding:40px 0 28px}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.028em;font-weight:800;margin:0 0 8px}
@@ -100,7 +99,7 @@ td{font-variant-numeric:tabular-nums}
 code,pre{font:13px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace}
 code{background:var(--mint);color:var(--teal-d);padding:1px 6px;border-radius:6px}
 pre{background:var(--ink);color:#e6f2ef;padding:14px 16px;border-radius:var(--rs);margin:0}
-details summary{cursor:pointer;font-weight:600;padding:2px 0}details summary::marker{color:var(--brand)}
+details summary{cursor:pointer;font-weight:600;padding:2px 0}
 ol{line-height:1.7}
 .pic{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--mint);flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--mint)}
 .profile{gap:20px;align-items:center}
@@ -112,6 +111,48 @@ ol{line-height:1.7}
   box-shadow:0 10px 40px rgba(7,17,32,.25);font-weight:500;animation:rise var(--spring-dur) var(--spring)}
 #toast.err{background:rgba(180,35,24,.94)}
 @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}}
+
+/* ---------- Polish pass ---------- */
+/* Pages: content cascades in top to bottom, guiding the eye down the hierarchy */
+.page.enter>*,.page.enter .grid>*{animation:enter var(--spring-dur) var(--spring) both}
+.page.enter>:nth-child(2){animation-delay:40ms}.page.enter>:nth-child(3){animation-delay:80ms}.page.enter>:nth-child(4){animation-delay:120ms}
+.page.enter>:nth-child(5){animation-delay:160ms}.page.enter>:nth-child(n+6){animation-delay:200ms}
+.page.enter .grid>:nth-child(1){animation-delay:70ms}.page.enter .grid>:nth-child(2){animation-delay:110ms}.page.enter .grid>:nth-child(3){animation-delay:150ms}
+.page.enter .grid>:nth-child(4){animation-delay:190ms}.page.enter .grid>:nth-child(5){animation-delay:230ms}.page.enter .grid>:nth-child(n+6){animation-delay:270ms}
+/* Loading: placeholders in the shape of what's coming, so nothing jumps */
+.sk{height:12px;border-radius:6px;margin:12px 0;background:linear-gradient(90deg,#e9efed 25%,#f5f8f7 50%,#e9efed 75%);background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite}
+.sk.h{height:18px;width:40%;margin-top:4px}.sk.w80{width:80%}.sk.w60{width:60%}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+/* Tiles that lead somewhere lift on hover, like the pipeline cards on revgritpro.com */
+a.tile{color:inherit;text-decoration:none;transition:transform var(--bounce-dur) var(--bounce),box-shadow .3s}
+a.tile:hover{color:inherit;transform:translateY(-2px);box-shadow:0 2px 4px rgba(7,17,32,.05),0 16px 36px rgba(7,17,32,.09)}
+a.tile:active{transform:scale(.98);transition:transform .1s cubic-bezier(.3,0,.5,1),box-shadow .3s}
+a.tile span::after{content:" \2192";opacity:0;display:inline-block;transform:translateX(-4px);transition:opacity .2s,transform var(--bounce-dur) var(--bounce)}
+a.tile:hover span::after{opacity:1;transform:none}
+.btn.primary{background:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(0,111,97,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn.primary:hover{background:var(--teal-d);color:#fff;box-shadow:0 6px 18px rgba(0,111,97,.28)}
+/* Empty states: say what's true, then offer the next step */
+.empty{text-align:center;padding:44px 20px 40px}
+.empty .ico{width:56px;height:56px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;background:var(--mint);color:var(--teal);animation:pop var(--bounce-dur) var(--bounce) both 120ms}
+.empty .ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{margin:0 0 6px}.empty p{margin:0 auto 18px;max-width:42ch}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+/* Collapsible sections open smoothly, chevron turns (browsers without support just open) */
+details{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s var(--ease),opacity .25s,content-visibility .38s allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
+details>summary{list-style:none;display:flex;align-items:center;gap:10px;width:fit-content}details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:7px;height:7px;margin-left:2px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(-45deg);transition:transform var(--bounce-dur) var(--bounce)}
+details[open]>summary::before{transform:rotate(45deg)}
+/* Missing images get a calm placeholder, not a broken icon */
+img.gone{background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23006f61' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center/22px no-repeat}
+/* Live status in the sidebar */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7f929d;margin-right:8px;vertical-align:1px}
+.dot.on{background:#2fd4b5;box-shadow:0 0 0 0 rgba(47,212,181,.6);animation:ping 1.8s ease-out 2}
+@keyframes ping{to{box-shadow:0 0 0 7px rgba(47,212,181,0)}}
+/* Toast leaves the way it came in */
+#toast{cursor:pointer}#toast.out{animation:fall .22s cubic-bezier(.4,0,1,1) forwards}
+@keyframes fall{to{opacity:0;transform:translateY(10px) scale(.98)}}
 
 @media(max-width:860px){
   body{flex-direction:column}
@@ -208,14 +249,30 @@ async function api(path, {method = 'GET', body, raw} = {}) {
   if (!r.ok) throw new Error(d.error || r.statusText);
   return d;
 }
-function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', bad ? 8000 : 3500); }
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'err' : ''; t.style.display = 'block'; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+  clearTimeout(t._h); t._h = setTimeout(hideToast, bad ? 8000 : 3500); }
+function hideToast() { const t = $('#toast'); if (t.style.display === 'none') return; t.classList.add('out'); t.addEventListener('animationend', () => { if (t.classList.contains('out')) t.style.display = 'none'; }, {once: true}); }
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Fold an element away (height + fade) instead of deleting it in one frame.
+function vanish(el) { if (!el) return; if (calm()) return el.remove(); el.style.overflow = 'hidden';
+  el.animate([{opacity: 1, height: el.offsetHeight + 'px'}, {opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0}], {duration: 280, easing: 'cubic-bezier(.4,0,.2,1)'}).finished.then(() => el.remove()); }
+// Numbers count up once when they first appear (tabular figures keep them from wobbling).
+function countUp(root = document) { root.querySelectorAll('[data-count]').forEach(el => { const n = +el.dataset.count; el.removeAttribute('data-count'); if (!n || calm()) return;
+  const t0 = performance.now(), step = t => { const k = Math.min((t - t0) / 800, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 4))).toLocaleString(); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+const skel = (n = 2) => '<div class="skel" aria-label="Loading">' + Array.from({length: n}, () => '<div class="card"><div class="sk h"></div><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div></div>').join('') + '</div>';
+const ICONS = {check: '<path d="M20 6 9 17l-5-5"/>', inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+const empty = (icon, title, text, action = '') => `<div class="card empty"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg></div><h2>${title}</h2><p class="muted">${text}</p>${action}</div>`;
+function setAcct(st) { $('#acct').innerHTML = st?.connected ? `<span class="dot on" aria-hidden="true"></span>@${esc(st.profile.username)}` : '<span class="dot" aria-hidden="true"></span>Not connected'; }
+$('#toast').onclick = hideToast;
+document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.matches('.thumb, .pic') && i.getAttribute('src')) { i.removeAttribute('src'); i.classList.add('gone'); } }, true);
+document.addEventListener('click', e => { const t = e.target.closest('[data-qf]'); if (t) qfilter = t.dataset.qf; });
 async function busy(btn, fn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
 let shown = {};
 function page(title, sub, html) {
-  const fresh = title !== shown.title || shown.loading;  // fade in new pages, not re-renders of the same one
-  shown = {title, loading: /^<p class="muted">Loading/.test(html)};
+  const loading = html.startsWith('<div class="skel"'), fresh = title !== shown.title || (shown.loading && !loading);  // animate new pages, not re-renders
+  shown = {title, loading};
   $('#main').innerHTML = `<div class="page${fresh ? ' enter' : ''}"><header class="head"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>${html}</div>`;
-  glideSegs();
+  glideSegs(); countUp();
 }
 function needConnect() { return `<div class="card"><h2>Connect Instagram first</h2><p>Add your Instagram token in <a href="#settings">Settings</a>. The steps are on that page.</p><a class="btn" href="#settings">Open Settings</a></div>`; }
 
@@ -231,9 +288,9 @@ function login() {
 
 // ---------- Overview ----------
 async function overview() {
-  page('Overview', 'Your account at a glance. The scheduler checks every 30 seconds while the dashboard server is running.', '<p class="muted">Loading...</p>');
+  page('Overview', 'Your account at a glance. The scheduler checks every 30 seconds while the dashboard server is running.', skel(3));
   const s = state.status = await api('/api/status');
-  $('#acct').textContent = s.connected ? '@' + s.profile.username : 'Not connected';
+  setAcct(s);
   if (!s.connected) return page('Overview', s.error ? `<span class="err">${esc(s.error)}</span>` : 'Welcome.', needConnect());
   const p = s.profile, q = s.quota?.data?.[0];
   const last = s.last_run;
@@ -242,11 +299,11 @@ async function overview() {
     <div><h2 style="margin:0">@${esc(p.username)} <span class="muted">${esc(p.name)}</span></h2>
     <div class="muted" style="white-space:pre-wrap">${esc(p.biography)}</div>${p.website ? `<a href="${url(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : ''}</div></div>
   <div class="grid">
-    <div class="tile"><b>${p.followers_count?.toLocaleString() ?? '-'}</b><span>Followers</span></div>
-    <div class="tile"><b>${p.media_count?.toLocaleString() ?? '-'}</b><span>Posts</span></div>
-    <div class="tile"><b>${s.queue.pending}</b><span>Scheduled</span></div>
-    <div class="tile"><b>${s.queue.draft}</b><span>Drafts</span></div>
-    <div class="tile"><b class="${s.queue.failed ? 'err' : ''}">${s.queue.failed}</b><span>Failed</span></div>
+    <div class="tile"><b data-count="${p.followers_count ?? 0}">${p.followers_count?.toLocaleString() ?? '-'}</b><span>Followers</span></div>
+    <div class="tile"><b data-count="${p.media_count ?? 0}">${p.media_count?.toLocaleString() ?? '-'}</b><span>Posts</span></div>
+    <a class="tile" href="#queue" data-qf="pending"><b data-count="${s.queue.pending}">${s.queue.pending}</b><span>Scheduled</span></a>
+    <a class="tile" href="#queue" data-qf="draft"><b data-count="${s.queue.draft}">${s.queue.draft}</b><span>Drafts</span></a>
+    <a class="tile" href="#queue" data-qf="failed"><b class="${s.queue.failed ? 'err' : ''}" data-count="${s.queue.failed}">${s.queue.failed}</b><span>Failed</span></a>
     <div class="tile"><b>${q ? `${q.quota_usage}/${q.config?.quota_total ?? 100}` : '-'}</b><span>API posts, last 24h</span></div>
   </div>
   <div class="two"><div class="card"><h2>Up next</h2>${s.next.length ? s.next.map(i => `<div class="item"><span><span class="badge">${esc(i.type)}</span> ${esc((i.caption || '').slice(0, 60))}</span><span class="muted">${when(i.at)}</span></div>`).join('') : '<p class="muted">Nothing scheduled. <a href="#create">Create a post</a>.</p>'}</div>
@@ -372,15 +429,16 @@ let qfilter = 'all';
 async function queue() {
   const items = await api('/api/queue');
   const f = {all: () => true, pending: i => i.status === 'pending' || i.status === 'publishing', draft: i => i.status === 'draft', done: i => i.status === 'done', failed: i => i.status === 'failed'}[qfilter];
+  const rows = items.filter(f);
   page('Queue', 'Scheduled posts, drafts and history. Posts publish within a minute of their time.', `
   <div class="row between" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Filter">${[['all','All'],['pending','Scheduled'],['draft','Drafts'],['done','Published'],['failed','Failed']].map(([v,l]) => `<button data-f="${v}" class="${qfilter === v ? 'on' : ''}">${l}</button>`).join('')}</div><button id="reload">Refresh</button></div>
-  <div class="card"><table><thead><tr><th></th><th>Post</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-  ${items.filter(f).map(i => `<tr><td>${/\.(mp4|mov)(\?|$)/i.test(i.media[0]) ? '<div class="thumb" style="display:grid;place-items:center">Video</div>' : `<img class="thumb" src="${url(i.media[0])}" alt="">`}</td>
+  ${rows.length ? `<div class="card"><table><thead><tr><th></th><th>Post</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${rows.map(i => `<tr><td>${/\.(mp4|mov)(\?|$)/i.test(i.media[0]) ? '<div class="thumb" style="display:grid;place-items:center">Video</div>' : `<img class="thumb" src="${url(i.media[0])}" alt="">`}</td>
     <td><span class="badge">${esc(i.type)}${i.media.length > 1 ? ' · ' + i.media.length : ''}</span><div>${esc((i.caption || '').slice(0, 110)) || '<span class="muted">No caption</span>'}</div>${i.error ? `<div class="err">${esc(i.error)}</div>` : ''}</td>
     <td>${i.at ? when(i.at) : '<span class="muted">-</span>'}${i.published ? `<div class="muted">posted ${when(i.published)}</div>` : ''}</td>
-    <td><span class="badge ${esc(i.status)}">${esc(i.status)}</span></td>
-    <td>${['draft','pending','failed'].includes(i.status) ? `<div class="col"><input type="datetime-local" data-at="${esc(i.id)}" aria-label="New time"><div class="row"><button data-set="${esc(i.id)}">${i.status === 'failed' ? 'Retry at time' : 'Schedule'}</button><button class="danger" data-cancel="${esc(i.id)}">Delete</button></div></div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing here.</td></tr>'}
-  </tbody></table></div>`);
+    <td><span class="badge ${esc(i.status)}">${esc({pending: 'Scheduled', done: 'Published'}[i.status] || i.status)}</span></td>
+    <td>${['draft','pending','failed'].includes(i.status) ? `<div class="col"><input type="datetime-local" data-at="${esc(i.id)}" aria-label="New time"><div class="row"><button data-set="${esc(i.id)}">${i.status === 'failed' ? 'Retry at time' : 'Schedule'}</button><button class="danger" data-cancel="${esc(i.id)}">Delete</button></div></div>` : ''}</td></tr>`).join('') || ''}
+  </tbody></table></div>` : empty('cal', qfilter === 'all' ? 'Your queue is empty' : 'Nothing here', qfilter === 'all' ? 'Posts you schedule or save as drafts show up here.' : 'No posts match this filter right now.', '<a class="btn primary" href="#create">Create a post</a>')}`);
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { qfilter = b.dataset.f; queue(); });
   $('#reload').onclick = queue;
   document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const at = document.querySelector(`[data-at="${b.dataset.set}"]`).value;
@@ -390,22 +448,22 @@ async function queue() {
 
 // ---------- Comments ----------
 async function comments() {
-  page('Comments', 'Unanswered comments on your last 10 posts.', '<p class="muted">Loading comments...</p>');
+  page('Comments', 'Unanswered comments on your last 10 posts.', skel(2));
   const posts = await api('/api/comments?posts=10');
   page('Comments', 'Unanswered comments on your last 10 posts. Replies post publicly under the comment.', `<div class="row" style="margin-bottom:14px"><button id="reload">Refresh</button></div>` +
     (posts.length ? posts.map(p => `<div class="card"><div class="row between"><h2 style="margin:0">${esc(p.caption || 'Post')}</h2>${p.permalink ? `<a href="${url(p.permalink)}" target="_blank" rel="noopener">Open on Instagram</a>` : ''}</div>
       ${p.comments.map(c => `<div class="comment" id="c${esc(c.id)}"><div><b>@${esc(c.username)}</b> <span class="muted">${when(c.timestamp)}</span></div><div style="margin:4px 0 8px">${esc(c.text)}</div>
       <div class="row"><input placeholder="Write a reply" data-reply="${esc(c.id)}" style="flex:1;min-width:200px" aria-label="Reply to ${esc(c.username)}"><button class="primary" data-send="${esc(c.id)}">Reply</button><button data-hide="${esc(c.id)}">Hide</button></div></div>`).join('')}</div>`).join('')
-    : '<div class="card"><p>All caught up. No unanswered comments.</p></div>'));
+    : empty('check', 'All caught up', 'Every comment on your last 10 posts has a reply.')));
   $('#reload').onclick = comments;
   document.querySelectorAll('[data-send]').forEach(b => b.onclick = () => { const id = b.dataset.send, text = document.querySelector(`[data-reply="${id}"]`).value.trim();
-    if (!text) return toast('Write a reply first', true); busy(b, async () => { await api(`/api/comments/${id}/reply`, {method: 'POST', body: {text}}); $('#c' + id).remove(); toast('Reply posted.'); }); });
-  document.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => confirm('Hide this comment? You can unhide it in the Instagram app.') && busy(b, async () => { await api(`/api/comments/${b.dataset.hide}/hide`, {method: 'POST', body: {hide: true}}); $('#c' + b.dataset.hide).remove(); toast('Comment hidden.'); }));
+    if (!text) return toast('Write a reply first', true); busy(b, async () => { await api(`/api/comments/${id}/reply`, {method: 'POST', body: {text}}); vanish($('#c' + id)); toast('Reply posted.'); }); });
+  document.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => confirm('Hide this comment? You can unhide it in the Instagram app.') && busy(b, async () => { await api(`/api/comments/${b.dataset.hide}/hide`, {method: 'POST', body: {hide: true}}); vanish($('#c' + b.dataset.hide)); toast('Comment hidden.'); }));
 }
 
 // ---------- Messages ----------
 async function messages() {
-  page('Messages', 'Your Instagram DMs.', '<p class="muted">Loading conversations...</p>');
+  page('Messages', 'Your Instagram DMs.', skel(2));
   const r = await api('/api/dms');
   page('Messages', "Instagram lets you reply only within 24 hours of the person's last message.", `<div class="row" style="margin-bottom:14px"><button id="reload">Refresh</button></div>` +
     (r.conversations.length ? r.conversations.map(c => {
@@ -415,7 +473,7 @@ async function messages() {
       const open = lastTheirs && Date.now() - new Date(lastTheirs.created_time) < 24 * 3600e3;
       return `<div class="card"><h2>@${esc(other.username || 'unknown')}</h2>${msgs.map(m => `<div class="msg ${m.from?.username === r.me ? 'me' : ''}">${esc(m.message || '(attachment)')}<div class="muted" style="color:inherit;opacity:.7;font-size:12px">${when(m.created_time)}</div></div>`).join('')}
         ${open ? `<div class="row" style="margin-top:10px"><input data-dm="${esc(other.id)}" placeholder="Write a message" style="flex:1" aria-label="Message to ${esc(other.username)}"><button class="primary" data-senddm="${esc(other.id)}">Send</button></div>` : '<p class="muted">The 24-hour reply window has closed. Reply from the Instagram app.</p>'}</div>`;
-    }).join('') : '<div class="card"><p>No conversations yet.</p></div>'));
+    }).join('') : empty('inbox', 'No conversations yet', 'When someone sends you a DM, it shows up here.')));
   $('#reload').onclick = messages;
   document.querySelectorAll('[data-senddm]').forEach(b => b.onclick = () => { const to = b.dataset.senddm, text = document.querySelector(`[data-dm="${to}"]`).value.trim();
     if (!text) return toast('Write a message first', true); busy(b, async () => { await api('/api/dms/send', {method: 'POST', body: {to, text}}); toast('Sent.'); messages(); }); });
@@ -458,11 +516,12 @@ async function analytics() {
       const i = p.insights || {}, score = i.reach ? ((i.saved || 0) + (i.shares || 0) + (p.comments_count || 0) + (p.like_count || 0)) / i.reach : 0;
       (slots[k] = slots[k] || []).push(score); });
     const best = Object.entries(slots).map(([k, a]) => [k, a.reduce((x, y) => x + y, 0) / a.length, a.length]).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    $('#res').innerHTML = `<div class="grid">${[['reach','Accounts reached'],['views','Views'],['accounts_engaged','Accounts engaged'],['total_interactions','Interactions'],['profile_links_taps','Link taps'],['followers','Followers']].map(([k, l]) => `<div class="tile"><b>${v(s[k])}</b><span>${k === 'followers' ? l : l + ', 28 days'}</span></div>`).join('')}</div>
+    $('#res').innerHTML = `<div class="grid">${[['reach','Accounts reached'],['views','Views'],['accounts_engaged','Accounts engaged'],['total_interactions','Interactions'],['profile_links_taps','Link taps'],['followers','Followers']].map(([k, l]) => `<div class="tile"><b${typeof s[k] === 'number' ? ` data-count="${s[k]}"` : ''}>${v(s[k])}</b><span>${k === 'followers' ? l : l + ', 28 days'}</span></div>`).join('')}</div>
     <div class="card"><h2>Best posting slots (by engagement per reach)</h2>${best.length ? best.map(([k, sc, n]) => `<div class="row between" style="padding:4px 0"><b>${esc(k)}</b><span class="muted">${(sc * 100).toFixed(1)}% engagement per reach · ${n} post${n > 1 ? 's' : ''}</span></div>`).join('') : '<p class="muted">Not enough data yet.</p>'}</div>
     <div class="card" style="overflow-x:auto"><h2>Last ${posts.length} posts</h2><table><thead><tr><th>Date</th><th>Type</th><th>Caption</th><th>Likes</th><th>Comments</th><th>Reach</th><th>Views</th><th>Saves</th><th>Shares</th><th>ER</th></tr></thead><tbody>
     ${posts.map(p => { const i = p.insights || {}; return `<tr><td>${when(p.timestamp)}</td><td>${esc(p.media_product_type === 'REELS' ? 'Reel' : {CAROUSEL_ALBUM: 'Carousel', IMAGE: 'Photo', VIDEO: 'Video'}[p.media_type] || p.media_type)}</td><td><a href="${url(p.permalink)}" target="_blank" rel="noopener">${esc((p.caption || '(no caption)').slice(0, 50))}</a></td>
       <td>${p.like_count ?? '-'}</td><td>${p.comments_count ?? '-'}</td><td>${i.reach ?? '-'}</td><td>${i.views ?? '-'}</td><td>${i.saved ?? '-'}</td><td>${i.shares ?? '-'}</td><td>${(((p.like_count || 0) + (p.comments_count || 0)) / fol * 100).toFixed(2)}%</td></tr>`; }).join('')}</tbody></table></div>`;
+    countUp($('#res'));
   });
   $('#disc').onclick = e => busy(e.target, async () => {
     const r = await api('/api/discover?handles=' + encodeURIComponent($('#handles').value));
@@ -475,7 +534,7 @@ async function analytics() {
 async function activity() {
   const log = await api('/api/log');
   page('Activity', 'Everything the scheduler published or automated, newest first.', `<div class="row" style="margin-bottom:14px"><button class="primary" id="run">Run now</button><button id="reload">Refresh</button></div>
-  <div class="card">${log.filter(e => e.skipped || e.token || (e.published && (e.published.error || e.published.length)) || (e.automations && (e.automations.error || e.automations.length)) || e.alerted?.error || e.alerted?.length || e.replies_from_telegram?.error || e.replies_from_telegram?.length).map(e => `<div class="comment"><div class="muted">${when(e.at)}</div>${summarise(e)}</div>`).join('') || '<p class="muted">Nothing has happened yet.</p>'}</div>`);
+  ${(rows => rows ? `<div class="card">${rows}</div>` : empty('pulse', 'Nothing yet', 'Posts the scheduler publishes and automation replies show up here.'))(log.filter(e => e.skipped || e.token || (e.published && (e.published.error || e.published.length)) || (e.automations && (e.automations.error || e.automations.length)) || e.alerted?.error || e.alerted?.length || e.replies_from_telegram?.error || e.replies_from_telegram?.length).map(e => `<div class="comment"><div class="muted">${when(e.at)}</div>${summarise(e)}</div>`).join(''))}`);
   $('#run').onclick = e => busy(e.target, async () => { await api('/api/run', {method: 'POST', body: {}}); toast('Running. Refresh in a few seconds.'); });
   $('#reload').onclick = activity;
 }
@@ -516,7 +575,7 @@ async function settings() {
     const body = {}; b.dataset.save.split(',').forEach(k => { const v = $('#' + k).value.trim(); if (v) body[k] = v; });
     if (!Object.keys(body).length) return toast('Nothing to save: type a value first', true);
     await api('/api/settings', {method: 'POST', body});
-    if (body.IG_TOKEN) { const st = await api('/api/status'); st.connected ? toast('Connected as @' + st.profile.username) : toast(st.error || 'Could not connect', true); $('#acct').textContent = st.connected ? '@' + st.profile.username : 'Not connected'; }
+    if (body.IG_TOKEN) { const st = await api('/api/status'); st.connected ? toast('Connected as @' + st.profile.username) : toast(st.error || 'Could not connect', true); setAcct(st); }
     else toast('Saved.');
     settings();
   }));
@@ -528,13 +587,18 @@ async function settings() {
 // ---------- router ----------
 const views = {overview, create, queue, comments, messages, automations, analytics, activity, settings};
 async function go() {
-  const name = (location.hash || '#overview').slice(1);
+  const name = (location.hash || '#overview').slice(1), fresh = name !== go.last; go.last = name;
   document.querySelectorAll('nav a').forEach(a => { a.classList.toggle('on', a.getAttribute('href') === '#' + name); a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + name); });
   glide(navEl, document.querySelector('nav a.on'), 'nav');
   for (const k of [...lastPos.keys()]) if (k.includes('|')) lastPos.delete(k);  // tabs on a new page start in place
+  if (fresh) {  // a new page starts at the top, with placeholders while its data loads
+    scrollTo(0, 0);
+    const on = navEl.querySelector('a.on'); if (on && matchMedia('(max-width: 860px)').matches) on.scrollIntoView({inline: 'center', block: 'nearest', behavior: calm() ? 'auto' : 'smooth'});
+    if (name !== 'create') page(on ? on.textContent.trim() : 'Overview', '', skel());
+  }
   const needs = ['comments', 'messages', 'analytics'].includes(name);
   if (!state.status) { try { state.status = await api('/api/status'); } catch (e) { if (e.message === 'Please log in') return; state.status = {connected: false}; } }
-  $('#acct').textContent = state.status.connected ? '@' + state.status.profile.username : 'Not connected';
+  setAcct(state.status);
   if (needs && !state.status.connected) return page(name[0].toUpperCase() + name.slice(1), '', needConnect());
   try { await (views[name] || overview)(); } catch (e) { if (e.message === 'Please log in') return; page('Something went wrong', '', `<div class="card err">${esc(e.message)}</div>`); }
   $('#main').focus({preventScroll: true});
