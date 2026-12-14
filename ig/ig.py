@@ -237,9 +237,11 @@ def validate_caption(c):
 
 def check_time(at):
     try:
-        datetime.fromisoformat(at)
+        t = datetime.fromisoformat(at)
     except (ValueError, TypeError):
         raise SystemExit(f'bad time "{at}": use local time like "2026-12-10 18:00"')
+    if t.tzinfo:  # the scheduler compares against the server's naive clock; an offset would crash every run
+        raise SystemExit(f'bad time "{at}": leave out the timezone, use server time like "2026-12-10 18:00"')
 
 
 # ---------- publishing ----------
@@ -345,8 +347,8 @@ def run_due():
         try:
             res = {"media_id": publish(p["type"], p["media"], p["caption"]), "status": "done",
                    "published": datetime.now().isoformat(timespec="seconds")}
-        except SystemExit as e:
-            res = {"status": "failed", "error": str(e)}
+        except (SystemExit, Exception) as e:  # any error, or the post stays "publishing" forever
+            res = {"status": "failed", "error": str(e) or type(e).__name__}
         edit_queue(lambda q: [i.update(res) for i in q if i["id"] == p["id"]])
         out.append({"id": p["id"], "type": p["type"], "at": p["at"], **res})
     return out

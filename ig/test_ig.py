@@ -110,7 +110,13 @@ assert qq["bad"]["status"] == "failed" and "reel" in qq["bad"]["error"] and len(
 assert ig.run_due() == []  # nothing republished
 ig.set_time("bad", "2099-01-01 10:00")  # retry a failed post
 assert ig.cancel(later["id"]) == {"removed": 1}
-for bad in (lambda: ig.set_time(d["id"], "2030-01-01 10:00"), lambda: ig.add_to_queue("image", ["https://x/a.jpg"], "", "tomorrow")):
+# an unexpected error (e.g. a network timeout) marks the post failed instead of leaving it "publishing"
+real_publish, ig.publish = ig.publish, lambda *a: (_ for _ in ()).throw(TimeoutError())
+ig.set_time("bad", "2020-01-01 10:00")
+assert ig.run_due()[0]["status"] == "failed" and {i["id"]: i for i in ig.load_json(ig.QUEUE, [])}["bad"]["error"] == "TimeoutError"
+ig.publish = real_publish
+for bad in (lambda: ig.set_time(d["id"], "2030-01-01 10:00"), lambda: ig.add_to_queue("image", ["https://x/a.jpg"], "", "tomorrow"),
+            lambda: ig.set_time("bad", "2026-12-20T18:00+05:00")):
     try: bad(); raise AssertionError("should fail")
     except SystemExit: pass
 
