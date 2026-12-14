@@ -27,7 +27,7 @@ nav a{display:flex;align-items:center;gap:12px;color:#b9c8c5;text-decoration:non
 nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 nav a:hover{color:#fff}nav:not(.glides) a:hover{background:rgba(255,255,255,.06)}
 nav a:active{transform:scale(.97);transition:color .2s,transform .1s cubic-bezier(.3,0,.5,1)}
-nav a.end{margin-top:14px}nav a.on{color:#fff}nav:not(.glides) a.on{background:rgba(0,153,131,.26)}nav a svg{transition:color .25s,opacity .25s}nav a.on svg{color:#5fd6c2;opacity:1}
+body.locked nav a,body.locked nav .label,body.locked nav .acct,body.locked nav .glider{display:none}nav a.end{margin-top:14px}nav a.on{color:#fff}nav:not(.glides) a.on{background:rgba(0,153,131,.26)}nav a svg{transition:color .25s,opacity .25s}nav a.on svg{color:#5fd6c2;opacity:1}
 /* Sliding highlights: one pill glides between items instead of jumping */
 .glider{position:absolute;top:0;left:0;pointer-events:none;opacity:0;transition:opacity .2s}
 .glider.go{transition:opacity .2s,transform var(--spring-dur) var(--spring),width var(--spring-dur) var(--spring),height var(--spring-dur) var(--spring)}
@@ -297,11 +297,14 @@ function needConnect() { return `<div class="card"><h2>Connect Instagram first</
 // ---------- Login (only when the dashboard runs on a server) ----------
 function login() {
   state.status = null;
-  page('Log in', 'This dashboard is protected by the password set in DASHBOARD_PASSWORD.', `<form class="card col" id="loginf" style="max-width:380px">
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  document.body.classList.add('locked');
+  page('Log in', 'Admin access only.', `<form class="card col" id="loginf" style="max-width:380px">
+    <div><label for="uid">Admin ID</label><input id="uid" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
     <div><button class="primary">Log in</button></div></form>`);
-  $('#pw').focus();
-  $('#loginf').onsubmit = e => { e.preventDefault(); busy(e.target.querySelector('button'), async () => { await api('/api/login', {method: 'POST', body: {password: $('#pw').value}}); go(); }); };
+  $('#uid').focus();
+  $('#loginf').onsubmit = e => { e.preventDefault(); busy(e.target.querySelector('button'), async () => {
+    await api('/api/login', {method: 'POST', body: {user: $('#uid').value, password: $('#pw').value}}); document.body.classList.remove('locked'); go(); }); };
 }
 
 // ---------- Overview ----------

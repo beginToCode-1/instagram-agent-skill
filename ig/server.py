@@ -3,7 +3,7 @@
 A web app over ig.py: connect, create and schedule posts, reels, stories and carousels, reply to comments and DMs,
 keyword automations, analytics. It also runs the scheduler (every 30 seconds) and, on a server, hosts the media
 Instagram downloads and an MCP endpoint (/mcp) for Claude.
-Local: binds 127.0.0.1. Server (e.g. Railway): HOST=0.0.0.0, PUBLIC_URL, DASHBOARD_PASSWORD (required), IG_DATA."""
+Local: binds 127.0.0.1. Server (e.g. Railway): HOST=0.0.0.0, PUBLIC_URL, DASHBOARD_PASSWORD (required), DASHBOARD_USER (admin ID, default "admin"), IG_DATA."""
 import hmac, hashlib, json, os, re, sys, threading, time, traceback, uuid
 from datetime import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -18,6 +18,7 @@ PORT = int(os.environ.get("PORT") or os.environ.get("IG_PORT") or "8787")  # Rai
 HOST = os.environ.get("HOST", "127.0.0.1")
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 PASSWORD = os.environ.get("DASHBOARD_PASSWORD", "")
+ADMIN_ID = os.environ.get("DASHBOARD_USER", "admin")  # the one admin login; set it as a server variable, never in code
 WEB, OUT, UPLOADS = ig.HERE / "web", ig.DATA / "out", ig.DATA / "uploads"
 MEDIA_NAME = re.compile(r"[0-9a-f]{32}\.(jpg|jpeg|mp4|mov)")
 CTYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".mp4": "video/mp4", ".mov": "video/quicktime"}
@@ -217,9 +218,11 @@ def discover(q, body):
 
 @route("POST", "/api/login")
 def login(q, body):
-    if not PASSWORD or not hmac.compare_digest(str(body.get("password", "")).encode(), PASSWORD.encode()):
-        time.sleep(1)  # slows password guessing
-        raise SystemExit("wrong password")
+    id_ok = hmac.compare_digest(str(body.get("user", "")).strip().lower().encode(), ADMIN_ID.lower().encode())
+    pw_ok = hmac.compare_digest(str(body.get("password", "")).encode(), PASSWORD.encode())  # both always checked: no hint which one was wrong
+    if not (PASSWORD and id_ok and pw_ok):
+        time.sleep(1)  # slows guessing
+        raise SystemExit("Wrong admin ID or password")
     return {"ok": True}
 
 

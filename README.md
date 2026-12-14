@@ -73,7 +73,7 @@ On Railway the server runs the dashboard, the scheduler and the automations, and
 2. In this folder, run `railway init` to create a project, then run `railway up` to upload and deploy. Files in `.railwayignore` are never uploaded, including `ig/.env` with your token.
 3. In the Railway dashboard, open the service:
    - Right-click the service and choose **Attach volume**, with mount path `/data`. Your token, queue, automations and media are stored here and survive redeploys.
-   - **Variables:** add `DASHBOARD_PASSWORD` and set it to a long password. The server refuses to start without one.
+   - **Variables:** add `DASHBOARD_PASSWORD` and set it to a long password. The server refuses to start without one. Add `DASHBOARD_USER` too: that's the admin ID asked for at login, alongside the password (default `admin`).
    - **Settings, then Networking:** click **Generate domain**.
 4. Open the domain, log in, go to **Settings**, and paste your Instagram token.
 5. **Turn off the local copy.** Close the local dashboard and delete the scheduled task (`schtasks /delete /tn "RevGrit IG tick"`). Two copies running on separate machines would both run your automations.

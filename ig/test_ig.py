@@ -288,8 +288,10 @@ server.PASSWORD, server.PUBLIC_URL = "s3cret-pass", "https://dash.example"
 os.environ["PUBLIC_URL"] = "https://dash.example"
 assert http("/api/queue")[0] == 401 and http("/")[0] == 200                     # page loads, data needs login
 assert http("/api/queue", headers={"Host": "dash.example"})[0] == 401            # public domain allowed, still locked
-assert http("/api/login", {"password": "wrong"})[0] == 401
-with request.urlopen(request.Request("http://127.0.0.1:8799/api/login", data=b'{"password": "s3cret-pass"}',
+server.ADMIN_ID = "boss"
+assert http("/api/login", {"user": "boss", "password": "wrong"})[0] == 401
+assert http("/api/login", {"user": "intruder", "password": "s3cret-pass"})[0] == 401  # right password, wrong admin ID
+with request.urlopen(request.Request("http://127.0.0.1:8799/api/login", data=b'{"user": "Boss", "password": "s3cret-pass"}',
                                      headers={"X-Requested-With": "ig-dashboard", "Content-Type": "application/json"})) as resp:
     set_cookie = resp.headers["Set-Cookie"]
 assert "HttpOnly" in set_cookie and "SameSite=Strict" in set_cookie and "Secure" in set_cookie
