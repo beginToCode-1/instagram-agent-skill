@@ -27,7 +27,7 @@ nav a{display:flex;align-items:center;gap:12px;color:#b9c8c5;text-decoration:non
 nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 nav a:hover{color:#fff}nav:not(.glides) a:hover{background:rgba(255,255,255,.06)}
 nav a:active{transform:scale(.97);transition:color .2s,transform .1s cubic-bezier(.3,0,.5,1)}
-nav a.on{color:#fff}nav:not(.glides) a.on{background:rgba(0,153,131,.26)}nav a svg{transition:color .25s,opacity .25s}nav a.on svg{color:#5fd6c2;opacity:1}
+nav a.end{margin-top:14px}nav a.on{color:#fff}nav:not(.glides) a.on{background:rgba(0,153,131,.26)}nav a svg{transition:color .25s,opacity .25s}nav a.on svg{color:#5fd6c2;opacity:1}
 /* Sliding highlights: one pill glides between items instead of jumping */
 .glider{position:absolute;top:0;left:0;pointer-events:none;opacity:0;transition:opacity .2s}
 .glider.go{transition:opacity .2s,transform var(--spring-dur) var(--spring),width var(--spring-dur) var(--spring),height var(--spring-dur) var(--spring)}
@@ -154,19 +154,28 @@ img.gone{background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www
 #toast{cursor:pointer}#toast.out{animation:fall .22s cubic-bezier(.4,0,1,1) forwards}
 @keyframes fall{to{opacity:0;transform:translateY(10px) scale(.98)}}
 
+/* Collapsing title: once the large title scrolls away, a slim frosted bar carries it (tap it to go back to the top) */
+#bar{position:fixed;top:var(--navh,0px);left:236px;right:0;z-index:9;height:52px;display:grid;place-items:center;pointer-events:none;cursor:pointer;
+  background:rgba(244,248,247,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  opacity:0;transform:translateY(-8px);transition:opacity .22s,transform var(--spring-dur) var(--spring),box-shadow .22s}
+#bar span{font-weight:600;font-size:15px;letter-spacing:-.01em;transform:translateY(6px);transition:transform var(--spring-dur) var(--spring)}
+#bar.show{opacity:1;transform:none;pointer-events:auto;box-shadow:0 1px 0 var(--line)}#bar.show span{transform:none}
+
 @media(max-width:860px){
   body{flex-direction:column}
+  #bar{left:0;height:46px}
   nav{position:sticky;top:0;z-index:10;width:auto;height:auto;flex-direction:row;align-items:center;gap:4px;padding:10px 12px;overflow-x:auto;
     background:rgba(7,17,32,.9);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
   nav .logo,nav .label,nav .acct{display:none}
-  nav a{flex:none;padding:8px 12px}
+  nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;padding:8px 12px}nav a.end{margin-top:0}
   main{width:100%;padding:0 18px 56px}
   .head{padding:26px 0 20px}h1{font-size:28px}
   .card{padding:18px}.two{grid-template-columns:1fr}
   #toast{left:16px;right:16px;bottom:16px;max-width:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}button:active,.btn:active{transform:none}}
-@media(prefers-reduced-transparency:reduce){#toast,nav{background:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){#bar{background:var(--pale)}#toast,nav{background:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-contrast:more){:root{--line:rgba(7,17,32,.45);--slate:#2e3d47}.card,.tile,.rule{box-shadow:none}}
 </style>
 </head>
@@ -184,9 +193,10 @@ img.gone{background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www
   <div class="label">Insights</div>
   <a href="#analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 17v-6M12 17V5M18 17v-9"/></svg>Analytics</a>
   <a href="#activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity</a>
-  <a href="#settings" style="margin-top:14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</a>
+  <a href="#settings" class="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</a>
   <div class="acct" id="acct">Not connected</div>
 </nav>
+<div id="bar" aria-hidden="true"><span></span></div>
 <main id="main" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -238,7 +248,7 @@ document.addEventListener('click', e => {
 const navEl = document.querySelector('nav');
 navEl.addEventListener('pointerover', e => { const a = e.target.closest('nav a'); if (a && e.pointerType === 'mouse') glide(navEl, a, 'hover', 'hover'); });
 navEl.addEventListener('pointerleave', () => glide(navEl, null, 'hover', 'hover'));
-addEventListener('resize', () => { lastPos.clear(); glide(navEl, navEl.querySelector('a.on'), 'nav'); glideSegs(); });
+addEventListener('resize', () => { syncNavH(); lastPos.clear(); glide(navEl, navEl.querySelector('a.on'), 'nav'); glideSegs(); });
 
 async function api(path, {method = 'GET', body, raw} = {}) {
   const headers = {'X-Requested-With': 'ig-dashboard'};
@@ -272,8 +282,16 @@ function page(title, sub, html) {
   const loading = html.startsWith('<div class="skel"'), fresh = title !== shown.title || (shown.loading && !loading);  // animate new pages, not re-renders
   shown = {title, loading};
   $('#main').innerHTML = `<div class="page${fresh ? ' enter' : ''}"><header class="head"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>${html}</div>`;
-  glideSegs(); countUp();
+  $('#bar span').textContent = title; glideSegs(); countUp(); syncBar();
 }
+// Show the slim title bar once the large title has scrolled under it.
+let barTick = 0;
+function syncBar() { barTick = 0; const h = $('#main .head h1'), bar = $('#bar');
+  bar.classList.toggle('show', !!h && h.getBoundingClientRect().bottom < bar.getBoundingClientRect().top + bar.offsetHeight - 8); }
+addEventListener('scroll', () => { if (!barTick) barTick = requestAnimationFrame(syncBar); }, {passive: true});
+$('#bar').onclick = () => scrollTo({top: 0, behavior: calm() ? 'auto' : 'smooth'});
+const syncNavH = () => document.documentElement.style.setProperty('--navh', matchMedia('(max-width: 860px)').matches ? navEl.offsetHeight + 'px' : '0px');
+syncNavH();
 function needConnect() { return `<div class="card"><h2>Connect Instagram first</h2><p>Add your Instagram token in <a href="#settings">Settings</a>. The steps are on that page.</p><a class="btn" href="#settings">Open Settings</a></div>`; }
 
 // ---------- Login (only when the dashboard runs on a server) ----------
