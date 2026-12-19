@@ -287,6 +287,8 @@ assert http("/api/comments/k1/reply", {"text": " "})[0] == 400
 assert json.loads(http("/api/dms")[1])["me"] == "me"
 st, body = http("/api/settings", {"PATH": "x"}); assert st == 400
 assert http("/api/nope")[0] == 404
+ig.LOG.write_text("".join(json.dumps({"at": f"2026-01-01T00:00:{i:02d}"}) + "\n" for i in range(61)), encoding="utf-8")
+assert len(json.loads(http("/api/log")[1])) == 60 and len(json.loads(http("/api/log?all=1")[1])) == 61  # full history on request
 assert http("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "ping"})[0] == 401  # no password set: remote MCP stays off
 
 # --- server mode (Railway): password login, self-hosted media, remote MCP ---

@@ -552,12 +552,16 @@ async function analytics() {
 }
 
 // ---------- Activity ----------
-async function activity() {
-  const log = await api('/api/log');
-  page('Activity', 'Everything the scheduler published or automated, newest first.', `<div class="row" style="margin-bottom:14px"><button class="primary" id="run">Run now</button><button id="reload">Refresh</button></div>
+async function activity(all = false) {
+  const log = await api('/api/log' + (all ? '?all=1' : ''));
+  const sends = {};  // successful keyword DMs per keyword, across whatever is loaded
+  log.forEach(e => Array.isArray(e.automations) && e.automations.forEach(a => { if (a.dm === 'sent') sends[a.keyword] = (sends[a.keyword] || 0) + 1; }));
+  page('Activity', (all ? `Full history since ${log.length ? when(log[log.length - 1].at) : 'the start'}` : 'Latest activity') + ', newest first.', `<div class="row" style="margin-bottom:14px"><button class="primary" id="run">Run now</button><button id="reload">Refresh</button><button id="all">${all ? 'Latest only' : 'Full history'}</button></div>
+  ${all ? `<div class="card"><h2>Keyword automations sent</h2>${Object.keys(sends).length ? Object.entries(sends).map(([k, n]) => `<div class="row between" style="padding:4px 0"><b>${esc(k)}</b><span>${n} ${n === 1 ? 'person' : 'people'}</span></div>`).join('') : '<p class="muted">None sent yet.</p>'}</div>` : ''}
   ${(rows => rows ? `<div class="card">${rows}</div>` : empty('pulse', 'Nothing yet', 'Posts the scheduler publishes and automation replies show up here.'))(log.filter(e => e.skipped || e.token || (e.published && (e.published.error || e.published.length)) || (e.automations && (e.automations.error || e.automations.length)) || e.alerted?.error || e.alerted?.length || e.replies_from_telegram?.error || e.replies_from_telegram?.length).map(e => `<div class="comment"><div class="muted">${when(e.at)}</div>${summarise(e)}</div>`).join(''))}`);
   $('#run').onclick = e => busy(e.target, async () => { await api('/api/run', {method: 'POST', body: {}}); toast('Running. Refresh in a few seconds.'); });
-  $('#reload').onclick = activity;
+  $('#reload').onclick = () => activity(all);
+  $('#all').onclick = () => activity(!all);
 }
 
 // ---------- Settings ----------

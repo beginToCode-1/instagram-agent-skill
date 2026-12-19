@@ -236,7 +236,7 @@ def mcp_config(q, body):
 @route("GET", "/api/log")
 def log(q, body):
     lines = ig.LOG.read_text(encoding="utf-8").splitlines() if ig.LOG.exists() else []
-    return [json.loads(l) for l in lines[-60:]][::-1]
+    return [json.loads(l) for l in (lines if q1(q, "all") else lines[-60:])][::-1]
 
 
 # ---------- writing tools ----------
