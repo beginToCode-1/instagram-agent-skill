@@ -17,6 +17,11 @@ Every ig- skill reads this file. Facts below come from revgritpro.com (Dec 2026)
 - **Voice:** plain, practical, specific, calm; no hype. British spelling (organise, enquiry). Talks about real work: handoffs, follow-up, who owns what.
 - **Avoid:** em dashes, AI buzzwords (unlock, elevate, seamless, game-changer), vague promises, invented stats.
 - **Content pillars:** 1) follow-up and lead response, 2) CRM done right, 3) practical AI and automation, 4) behind the build (process, team), 5) operations and reporting.
+- **Name field:** RevGrit Pro · CRM & AI Automation
+- **Bio (chosen Dec 20, 2026):**
+  Your team knows who to call, what to send, and when
+  CRM & AI automation for HVAC, roofing, salons, clinics
+  DM AUDIT for a follow-up map
 - **Main CTA / link:** Start a project: https://revgritpro.com/contact/
 - **DM keywords:** AUDIT (live since Dec 12, 2026; comment or DM it). The DM offers to map one recent enquiry from first message to follow-up, asks for business type, current CRM and weekly enquiry volume, and links to the contact page. LIST (comment only, live since Dec 20, 2026; for lead-research content): the DM explains the sample research list and asks what they sell and to which trades, their territory, and who to leave out. No DM trigger for LIST because the word is common in normal messages. Live rules are on the server (get_automations), not in `ig/automations.json`.
 - **Brand look:** ink #071120, teal #009983, deep teal #006f61, mint #eaf7f3, slate #485a66; font Inter.
