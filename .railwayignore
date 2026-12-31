@@ -1,7 +1,6 @@
 ig/.env
 ig/state.json
 ig/tick.log
-ig/auto-reply.log
 ig/*.tmp
 ig/*.envtmp
 ig/.*.lock

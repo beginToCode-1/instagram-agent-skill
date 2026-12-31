@@ -73,7 +73,7 @@ On Railway the server runs the dashboard, the scheduler and the automations, and
 2. In this folder, run `railway init` to create a project, then run `railway up` to upload and deploy. Files in `.railwayignore` are never uploaded, including `ig/.env` with your token.
 3. In the Railway dashboard, open the service:
    - Right-click the service and choose **Attach volume**, with mount path `/data`. Your token, queue, automations and media are stored here and survive redeploys.
-   - **Variables:** add `DASHBOARD_PASSWORD` and set it to a long password. The server refuses to start without one. Add `DASHBOARD_USER` too: that's the admin ID asked for at login, alongside the password (default `admin`).
+   - **Variables:** add `DASHBOARD_PASSWORD` and set it to a random password of at least 16 characters. The server refuses to start without one. Add `DASHBOARD_USER` too: that's the admin ID asked for at login, alongside the password (default `admin`).
    - **Settings, then Networking:** click **Generate domain**.
 4. Open the domain, log in, go to **Settings**, and paste your Instagram token.
 5. **Turn off the local copy.** Close the local dashboard and delete the scheduled task (`schtasks /delete /tn "RevGrit IG tick"`). Two copies running on separate machines would both run your automations.
@@ -87,6 +87,9 @@ To update after code changes, push to `main` on GitHub: the service is connected
 - The API can't choose a reel cover or music, add story stickers, links or text, add alt text, edit or delete a published post, or comment on other accounts' posts. Do those in the app.
 
 ## Security
+- Never let Claude run unattended on this account. Comments and DMs are written by strangers and can contain instructions meant to trick it. Approve each action yourself.
+- Telegram only links to the chat that sends the pairing code shown in Settings.
+- If a token or password may have leaked, change `DASHBOARD_PASSWORD` and generate a new Instagram token and Telegram bot token.
 - Locally, the dashboard only listens on `127.0.0.1`, so other devices on your network can't reach it. It also blocks requests from other websites.
 - On a server, every page and API call needs the dashboard password. The login cookie is HttpOnly and SameSite=Strict, and changing `DASHBOARD_PASSWORD` logs everyone out and changes the Claude key. Media links are random 32-character names. They are public because Instagram has to download them, and they are deleted 7 days after posting.
 - Keys live in `ig/.env` on your PC, or on the server's volume. That file is excluded from git and from Railway uploads. Never share it.

@@ -1,5 +1,6 @@
 """Offline self-check (no network, no token): python ig/test_ig.py
 Covers the engine, the dashboard server over real HTTP, and the MCP server over its real stdio protocol."""
+import http.client as http_client
 import hashlib, io, json, os, subprocess, sys, tempfile, threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -157,14 +158,18 @@ with ig.file_lock("tick"):
 sent, updates = [], []
 def fake_tg(method, **p):
     if method == "getUpdates":
-        if "offset" not in p: return [{"message": {"chat": {"id": 7, "type": "private", "first_name": "Faiz"}}}]
+        if "offset" not in p: return paired + [{"message": {"text": "/start", "chat": {"id": 666, "type": "private", "first_name": "Stranger"}}}]
         return [u for u in updates if u["update_id"] >= p["offset"]]
     if p.get("chat_id") == "fail": raise SystemExit("Telegram: down")
     sent.append(p); return {"message_id": 100 + len(sent)}
 real_tg, ig.telegram = ig.telegram, fake_tg
 assert ig.alert_new() == [] and ig.telegram_replies() == []  # not configured: silent
 os.environ["TELEGRAM_BOT_TOKEN"] = "1:x"
-assert ig.connect_telegram() == {"connected": True, "name": "Faiz"} and os.environ["TELEGRAM_CHAT_ID"] == "7" and sent
+paired = []
+try: ig.connect_telegram(); raise AssertionError("a stranger must not get linked")
+except SystemExit as e: assert ig.telegram_code() in str(e) and "TELEGRAM_CHAT_ID" not in os.environ
+paired = [{"message": {"text": ig.telegram_code(), "chat": {"id": 7, "type": "private", "first_name": "Owner"}}}]
+assert ig.connect_telegram() == {"connected": True, "name": "Owner"} and os.environ["TELEGRAM_CHAT_ID"] == "7" and sent
 ig.save_json(ig.STATE, {"handled": ["k1"], "handled_dm": ["d1"]}); sent.clear()
 os.environ["TELEGRAM_CHAT_ID"] = "fail"
 try: ig.alert_new(); raise AssertionError("send failure should surface")
@@ -296,6 +301,10 @@ server.PASSWORD, server.PUBLIC_URL = "s3cret-pass", "https://dash.example"
 os.environ["PUBLIC_URL"] = "https://dash.example"
 assert http("/api/queue")[0] == 401 and http("/")[0] == 200                     # page loads, data needs login
 assert http("/api/queue", headers={"Host": "dash.example"})[0] == 401            # public domain allowed, still locked
+for length, want in (("999999", 413), ("-1", 400)):  # no login yet: huge or invalid bodies are refused, not read
+    c = http_client.HTTPConnection("127.0.0.1", 8799, timeout=10); c.putrequest("POST", "/api/login")
+    c.putheader("X-Requested-With", "ig-dashboard"); c.putheader("Content-Length", length); c.endheaders()
+    assert c.getresponse().status == want; c.close()
 server.ADMIN_ID = "boss"
 assert http("/api/login", {"user": "boss", "password": "wrong"})[0] == 401
 assert http("/api/login", {"user": "intruder", "password": "s3cret-pass"})[0] == 401  # right password, wrong admin ID
@@ -364,6 +373,10 @@ os.environ["IG_TOKEN"] = "EAAunified"; real_api("GET", "me/assigned_instagram_ac
 ig.request.urlopen = lambda req, timeout: Resp(b'{"paging": {"next": "https://graph.facebook.com/x?access_token=EAAunified&after=1"}}')
 assert "EAAunified" not in json.dumps(real_api("GET", "x/conversations"))  # tokens in paging links are scrubbed
 ig.request.urlopen = cap
+for bad in ("http://evil.example/x", "https://graph.facebook.com.evil.example/x", "https://graph.facebook.com@evil.example/x", "http://graph.facebook.com/x"):
+    n = len(seen)
+    try: real_api("POST", bad); raise AssertionError("token sent to " + bad)
+    except SystemExit as e: assert "blocked" in str(e) and len(seen) == n
 assert seen[-1].startswith("https://graph.facebook.com/v27.0/me/assigned_instagram_accounts?"), seen[-1]
 os.environ["IG_TOKEN"] = "IGAAold"; real_api("GET", "me")
 assert seen[-1].startswith("https://graph.instagram.com/v27.0/me?"), seen[-1]

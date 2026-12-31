@@ -257,6 +257,8 @@ def hooks(q, body):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 60  # drop stalled connections instead of holding a thread forever
+
     def log_message(self, *a):
         pass
 
@@ -329,6 +331,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_media(f) if MEDIA_NAME.fullmatch(name) and f.is_file() else self.send(404, {"error": "not found"})
         if method == "HEAD":
             return self.send(405, b"", "text/plain")
+        if not re.fullmatch(r"\d{1,12}", self.headers.get("Content-Length") or "0"):
+            return self.send(400, {"error": "bad Content-Length"})
         if u.path == "/mcp":
             return self.mcp(method)
         if method == "GET" and u.path in ("/", "/index.html"):
@@ -347,6 +351,8 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_UPLOAD:
             return self.send(413, {"error": "file is over 300 MB"})
+        if u.path == "/api/login" and n > 10_000:  # the only body read before login: keep it small
+            return self.send(413, {"error": "too large"})
         raw = self.rfile.read(n) if n else b""
         for m, rx, fn in ROUTES:
             if m == method and (mt := rx.match(u.path)):
@@ -387,6 +393,8 @@ def serve():
     ig.load_env()
     if HOST not in ("127.0.0.1", "localhost") and not PASSWORD:
         sys.exit("Refusing to start on a public address without DASHBOARD_PASSWORD: anyone could post to your Instagram.")
+    if HOST not in ("127.0.0.1", "localhost") and len(PASSWORD) < 16:
+        print("WARNING: DASHBOARD_PASSWORD is under 16 characters. Anyone online can try to guess it: use a longer one.", flush=True)
     threading.Thread(target=scheduler, daemon=True).start()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     where = PUBLIC_URL or f"http://127.0.0.1:{PORT}"

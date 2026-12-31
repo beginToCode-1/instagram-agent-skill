@@ -589,7 +589,7 @@ async function settings() {
       ${field('CLOUDINARY_URL', 'API environment variable', 'cloudinary://key:secret@cloud')}<div><button class="primary" data-save="CLOUDINARY_URL">Save Cloudinary</button></div></div></div></div>`}
   <div class="card col"><h2>Phone alerts (Telegram)</h2><p class="muted">Get a Telegram message when a comment or DM needs your reply (within about 30 seconds). Swipe-reply to an alert and your text is sent to them on Instagram within about 30 seconds.</p>
     <ol class="muted" style="margin:0;padding-left:18px"><li>In Telegram, open <b>@BotFather</b>, send <b>/newbot</b>, pick a name and a username ending in "bot", and copy the token it gives you.</li>
-    <li>Paste the token below and click <b>Save</b>.</li><li>Open your new bot in Telegram and press <b>Start</b>.</li><li>Click <b>Connect</b>. You'll get a test message.</li></ol>
+    <li>Paste the token below and click <b>Save</b>.</li><li>Click <b>Connect</b> to see your pairing code.</li><li>Open your new bot in Telegram, press <b>Start</b> and send it the code. Then click <b>Connect</b> again. You'll get a test message.</li></ol>
     ${field('TELEGRAM_BOT_TOKEN', 'Bot token', '123456789:AA...')}
     <div class="row"><button class="primary" data-save="TELEGRAM_BOT_TOKEN">Save</button><button id="tgconnect">Connect</button>
     <span class="muted">${s.TELEGRAM_CHAT_ID ? '<span class="ok">Alerts on</span>' : 'Not connected yet'}</span></div></div>

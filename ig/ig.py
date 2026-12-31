@@ -57,6 +57,8 @@ def api(method, path, _token=None, **params):
         raise SystemExit("Instagram isn't connected: add IG_TOKEN in Settings or ig/.env (see README.md)")
     params["access_token"] = tok
     url = path if path.startswith("http") else f"{IG if not unified() else FB}/{path}"
+    if not url.startswith(("https://graph.instagram.com/", "https://graph.facebook.com/")):
+        raise SystemExit("blocked: the Instagram token is only ever sent to Instagram")  # an id can come from Claude reading strangers' messages
     data = None
     if method == "GET":
         url += "?" + parse.urlencode(params)
@@ -527,11 +529,17 @@ def telegram(method, **params):
         raise SystemExit(f"Telegram unreachable: {e.reason}")
 
 
+def telegram_code():
+    """Pairing code shown in Settings. Anyone can find and message a bot, so only the chat that sends this code gets linked."""
+    return hashlib.sha256(b"pair:" + os.environ.get("TELEGRAM_BOT_TOKEN", "").encode()).hexdigest()[:12]
+
+
 def connect_telegram():
-    """Link the chat of whoever last pressed Start on the bot, then send a test message."""
-    chats = [u["message"]["chat"] for u in telegram("getUpdates") if u.get("message", {}).get("chat", {}).get("type") == "private"]
+    """Link the private chat that sent the bot the pairing code, then send a test message."""
+    chats = [u["message"]["chat"] for u in telegram("getUpdates") if u.get("message", {}).get("chat", {}).get("type") == "private"
+             and (u["message"].get("text") or "").strip().lower() == telegram_code()]
     if not chats:
-        raise SystemExit("open your bot in Telegram and press Start (or send it any message), then click Connect again")
+        raise SystemExit(f"send this code to your bot in Telegram, then click Connect again: {telegram_code()}")
     chat = chats[-1]
     set_env("TELEGRAM_CHAT_ID", str(chat["id"]))
     telegram("sendMessage", chat_id=chat["id"], text="Connected. I'll message you here when an Instagram comment or DM needs a reply.")
