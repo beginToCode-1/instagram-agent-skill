@@ -21,6 +21,7 @@ TYPES = ("image", "reel", "carousel", "story")
 SETTINGS = ("IG_TOKEN", "CLOUDINARY_URL", "SUPABASE_URL", "SUPABASE_KEY", "SUPABASE_BUCKET", "FB_TOKEN", "FB_IG_ID",
             "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 MEDIA_METRICS = ("reach", "views", "saved", "shares", "total_interactions", "likes", "comments")
+REEL_METRICS = ("reels_skip_rate", "ig_reels_avg_watch_time")  # skipped in the first 3 s; average watch time in ms
 ACCOUNT_METRICS = ("reach", "views", "accounts_engaged", "total_interactions", "likes", "comments",
                    "shares", "saves", "profile_links_taps", "follows_and_unfollows")
 
@@ -667,12 +668,13 @@ def metric_value(m):
     return m["values"][0]["value"] if m.get("values") else None
 
 
-def media_insights(mid):
+def media_insights(mid, reel=False):
+    metrics = MEDIA_METRICS + (REEL_METRICS if reel else ())
     try:
-        return {m["name"]: metric_value(m) for m in api("GET", f"{mid}/insights", metric=",".join(MEDIA_METRICS))["data"]}
+        return {m["name"]: metric_value(m) for m in api("GET", f"{mid}/insights", metric=",".join(metrics))["data"]}
     except SystemExit:  # not every media type supports every metric: fall back to one at a time
         out = {}
-        for name in MEDIA_METRICS:
+        for name in metrics:
             try:
                 out.update({m["name"]: metric_value(m) for m in api("GET", f"{mid}/insights", metric=name)["data"]})
             except SystemExit:
@@ -686,7 +688,7 @@ def recent_media(n, with_insights=False):
                        "like_count,comments_count")["data"]
     if with_insights:
         for p in posts:
-            p["insights"] = media_insights(p["id"])
+            p["insights"] = media_insights(p["id"], p.get("media_product_type") == "REELS")
     return posts
 
 
@@ -756,7 +758,7 @@ def main():
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("me", help="profile info")
     x = s.add_parser("media", help="recent posts"); x.add_argument("n", type=int, nargs="?", default=12)
-    x.add_argument("--insights", action="store_true", help="add reach, views, saves, shares per post")
+    x.add_argument("--insights", action="store_true", help="add reach, views, saves, shares per post, plus skip rate and watch time for reels")
     x = s.add_parser("stats", help="account analytics"); x.add_argument("--days", type=int, default=28, choices=range(1, 31))
     s.add_parser("limit", help="API publishing quota used in the last 24h")
     x = s.add_parser("comments", help="unanswered comments on recent posts"); x.add_argument("n", type=int, nargs="?", default=10)

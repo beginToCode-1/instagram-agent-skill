@@ -28,7 +28,7 @@ TOOLS = [
     tool("get_profile", "The connected Instagram account: username, bio, website, followers, post count.",
          run=lambda a: (ig.reset_me(), ig.me())[1]),
     tool("get_publishing_quota", "How many API posts were used in the last 24h (Instagram allows 100).", run=lambda a: ig.quota()),
-    tool("list_recent_posts", "Recent posts with likes, comments, permalink; insights=true adds reach, views, saves, shares.",
+    tool("list_recent_posts", "Recent posts with likes, comments, permalink; insights=true adds reach, views, saves, shares, plus skip rate (first 3 s) and average watch time (ms) for reels.",
          {"n": I, "insights": B}, run=lambda a: ig.recent_media(a.get("n", 12), a.get("insights", False))),
     tool("get_account_stats", "Account analytics over 1-30 days: reach, views, engagement, link taps, follows, online followers by hour.",
          {"days": I}, run=lambda a: ig.account_stats(max(1, min(30, a.get("days", 28))))),

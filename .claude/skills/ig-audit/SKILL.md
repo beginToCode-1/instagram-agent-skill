@@ -9,6 +9,7 @@ description: Review what the user has already posted on Instagram - engagement b
    - Engagement rate per post = (likes + comments) / followers, plus the median by format (REELS / CAROUSEL_ALBUM / IMAGE).
    - **Saves and shares per reach.** These are the strongest signals of content quality.
    - Reel views vs reach (where there are views).
+   - For reels: `reels_skip_rate` (share who left in the first 3 seconds, so it judges the hook) and `ig_reels_avg_watch_time` in ms divided by the reel's length (judges the middle). Meta marks both as estimates.
    - Posts per week and the longest gap in 30 days.
    - Best weekday and hour, from the top posts.
    - Top 5 and bottom 5: what differs between them (hook, topic, format, caption length, CTA).
@@ -18,4 +19,6 @@ description: Review what the user has already posted on Instagram - engagement b
    - **Scorecard** (1-10, one line each): profile, consistency, content mix, hooks, engagement, conversion (link taps, DMs).
    - **Top 5 actions**, ranked by impact, each tied to their own numbers. No generic advice.
 
-Offer to turn the actions into next week's plan with /ig-plan.
+5. **Feed the winners back in.** Name the 2 best reels (low skip rate, long watch time, saves, shares, comments), say what they share, and write the hook line for the next reel from that. Under about 5 reels or 100 reach each, call it a hunch, not a finding.
+
+Offer to write that reel with /ig-reel, or turn the actions into next week's plan with /ig-plan.

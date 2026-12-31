@@ -399,6 +399,16 @@ except SystemExit as e: assert "no Instagram account" in str(e)
 assert ig.refresh_token()["refreshed"] is False
 os.environ.pop("IG_TOKEN"); ig.reset_me()
 
+# --- reels also report skip rate and watch time; other posts are never asked for them ---
+asked = []
+def insights_api(method, path, **params):
+    asked.append(params["metric"])
+    if "," in params["metric"]: raise SystemExit("unsupported metric")
+    return {"data": [{"name": params["metric"], "values": [{"value": 7}]}]}
+ig.api = insights_api
+assert ig.media_insights("1", reel=True)["reels_skip_rate"] == 7
+asked.clear(); assert "reels_skip_rate" not in ig.media_insights("1") and not any("reels" in m for m in asked)
+
 # --- MCP server over its real stdio protocol (fresh process, no token) ---
 env = {k: v for k, v in os.environ.items() if k not in ig.SETTINGS}
 msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}},
